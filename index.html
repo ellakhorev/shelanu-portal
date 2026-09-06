@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>שלנו - פורטל צוות חינוכי</title>
+    
+    <style>
+        /* --- סגנונות בסיס --- */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #d8e5d6; margin: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; color: #333; }
+        .header-img { max-width: 450px; width: 100%; margin: 20px 0; }
+        
+        /* --- קונטיינרים --- */
+        .app-container { width: 100%; max-width: 1200px; padding: 0 15px 30px 15px; box-sizing: border-box; }
+        .card { background-color: #ffffff; padding: 25px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 25px; animation: fadeIn 0.4s ease-out; position: relative; width: 100%; box-sizing: border-box; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .title { color: #2c3e50; margin-top: 0; margin-bottom: 20px; font-size: 1.5em; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        
+        /* --- כניסה --- */
+        .login-wrapper { display: flex; justify-content: center; width: 100%; }
+        .login-card { max-width: 350px; width: 100%; text-align: center; margin: 0 auto; }
+        .input-group { margin-bottom: 15px; text-align: right; }
+        .input-group label { display: block; color: #777; font-size: 0.9em; margin-bottom: 5px; font-weight: bold; }
+        .input-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 10px; font-size: 1em; box-sizing: border-box; background-color: #fafafa; }
+        .error-msg { color: #e74c3c; font-size: 0.9em; margin-top: 10px; display: none; font-weight: bold; }
+
+        /* --- כפתורים --- */
+        .btn { padding: 10px 20px; border: none; border-radius: 10px; font-size: 1em; font-weight: bold; cursor: pointer; color: #ffffff; transition: all 0.2s; text-align: center; display: inline-block; }
+        .btn-main { background-color: #27ae60; width: 100%; font-size: 1.1em; padding: 12px; }
+        .btn-main:hover { background-color: #2ecc71; }
+        .btn-edit { background-color: #f39c12; color: white; padding: 6px 12px; font-size: 0.85em; border-radius: 8px; }
+        .btn-edit:hover { background-color: #e67e22; }
+        .btn-save { background-color: #27ae60; color: white; padding: 6px 12px; font-size: 0.85em; border-radius: 8px; }
+        .btn-logout { background-color: #e74c3c; padding: 8px 15px; font-size: 0.9em; }
+        
+        /* --- תפריט ניווט עליון --- */
+        .nav-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 25px; background: white; padding: 15px; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .nav-item { padding: 8px 16px; border-radius: 20px; background: #f0f3f4; color: #34495e; cursor: pointer; font-weight: bold; transition: all 0.2s; font-size: 0.95em; }
+        .nav-item:hover, .nav-item.active { background: #27ae60; color: white; }
+        .welcome-text { width: 100%; text-align: center; margin-bottom: 10px; color: #2c3e50; font-weight: bold; font-size: 1.2em; display: flex; justify-content: space-between; align-items: center; }
+
+        /* --- מסך הבית המרכזי --- */
+        .monthly-calendar-container { width: 100%; text-align: center; }
+        .monthly-calendar-container img { width: 100%; max-height: 80vh; object-fit: contain; border-radius: 10px; border: 1px solid #eee; }
+        .upload-overlay { text-align: center; padding: 40px 20px; background: #f8f9f9; border: 2px dashed #bdc3c7; border-radius: 10px; color: #7f8c8d; font-weight: bold; font-size: 1.1em; }
+        
+        .announcements-wrapper { background-color: #fff9c4; padding: 15px; border-radius: 15px; border-right: 5px solid #f1c40f; min-height: 100px; }
+        .announcement-item { background: #ffffff; padding: 12px 15px; margin-bottom: 10px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); font-size: 1.05em; color: #2c3e50; display: flex; align-items: flex-start; gap: 10px; }
+        .announcement-item:last-child { margin-bottom: 0; }
+        .announcement-item::before { content: '•'; color: #f39c12; font-size: 1.5em; line-height: 0.8; }
+        .edit-textarea { width: 100%; min-height: 150px; padding: 15px; border-radius: 10px; border: 1px solid #ccc; font-family: inherit; font-size: 1.05em; box-sizing: border-box; line-height: 1.5; resize: vertical; }
+        
+        .daily-roster-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
+        .daily-roster-list li { background: #f8f9f9; padding: 15px; border-radius: 10px; border-right: 4px solid #2c3e50; display: flex; flex-direction: column; }
+        .roster-time { font-weight: bold; color: #2c3e50; font-size: 0.9em; margin-bottom: 5px; }
+        .roster-details { color: #27ae60; font-size: 1.05em; font-weight: bold; }
+        .no-roster { grid-column: 1 / -1; text-align: center; color: #7f8c8d; font-style: italic; padding: 20px; }
+        .daily-time-header { grid-column: 1 / -1; background: #e8f5e9; color: #27ae60; padding: 8px 15px; border-radius: 8px; font-weight: bold; font-size: 1.1em; border-right: 4px solid #27ae60; margin-top: 10px; }
+        .daily-time-header:first-child { margin-top: 0; }
+
+        /* --- טבלאות --- */
+        .table-wrapper { overflow-x: auto; }
+        .table { width: 100%; border-collapse: collapse; text-align: right; min-width: 900px; }
+        .table th, .table td { padding: 12px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+        .table th { background: #f8f9f9; color: #7f8c8d; font-size: 0.9em; white-space: nowrap; font-weight: bold; }
+        .editable-cell { transition: background-color 0.2s; min-width: 80px; }
+        .is-editing .editable-cell { background-color: #fff8e1; border: 1px dashed #f1c40f; cursor: text; outline: none; }
+        .is-editing .editable-cell:focus { background-color: #ffffff; border: 1px solid #f39c12; }
+        .separator-row { background-color: #27ae60 !important; }
+        .separator-row td { height: 4px; padding: 0 !important; border: none !important; }
+
+        /* --- שיבוץ חדרים לפי תאריכים --- */
+        .date-picker-container { display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: 25px; background: #f8f9f9; padding: 15px; border-radius: 15px; border: 1px solid #e0e0e0; }
+        .date-picker-container input[type="date"] { padding: 10px 15px; border: 2px solid #27ae60; border-radius: 10px; font-size: 1.1em; font-family: inherit; color: #2c3e50; font-weight: bold; text-align: center; cursor: pointer; outline: none; }
+        .btn-date-nav { background: #27ae60; color: white; border: none; border-radius: 10px; width: 45px; height: 45px; font-size: 1.4em; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: 0.2s; }
+        .btn-date-nav:hover { background: #2ecc71; transform: scale(1.05); }
+        .current-date-display { text-align: center; color: #27ae60; font-size: 1.2em; font-weight: bold; margin-bottom: 20px; }
+
+        .rooms-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: start; }
+        .room-card-detailed { background: #ffffff; border: 1px solid #e0e0e0; border-radius: 15px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
+        .room-header { background: #27ae60; color: white; padding: 15px; font-weight: bold; text-align: center; font-size: 1.2em; }
+        .hour-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; border-bottom: 1px solid #f5f5f5; transition: background 0.2s; }
+        .hour-row:last-child { border-bottom: none; }
+        .hour-row:hover { background: #f9fbf9; }
+        .hour-num { font-weight: bold; color: #34495e; width: 60px; font-size: 1.05em; }
+        .hour-booked-by { color: #27ae60; font-weight: bold; flex-grow: 1; text-align: right; margin-right: 15px; font-size: 1.05em; }
+        .btn-book-small { background: #e8f5e9; color: #27ae60; border: 1px solid #c8e6c9; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 0.9em; font-weight: bold; transition: background 0.2s; }
+        .btn-book-small:hover { background: #d4edda; }
+        .btn-cancel-small { background: #fdedec; color: #e74c3c; border: 1px solid #fadbd8; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 0.9em; font-weight: bold; transition: background 0.2s; }
+        .btn-cancel-small:hover { background: #fadbd8; }
+
+        .hidden { display: none !important; }
+    </style>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+      import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyDXrJFO5U_A3FrlIi-7p2jxn66Wp1LaafU",
+        authDomain: "shelanu-portal.firebaseapp.com",
+        projectId: "shelanu-portal",
+        storageBucket: "shelanu-portal.firebasestorage.app",
+        messagingSenderId: "1061286958331",
+        appId: "1:1061286958331:web:3a998abd54e03ad9588c5e"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      window.db = getFirestore(app);
+      window.setDoc = setDoc;
+      window.doc = doc;
+      window.onSnapshot = onSnapshot;
+    </script>
+</head>
+<body>
+
+    <img src="illustration_and_text.png" alt="איור בית ספר" class="header-img">
+
+    <div class="app-container">
+        <!-- מסך התחברות נקי ומאובטח -->
+        <div id="view-login" class="login-wrapper">
+            <div class="card login-card">
+                <h2 class="title" style="justify-content: center; border: none;">כניסה לפורטל</h2>
+                <div class="input-group">
+                    <label>שם משתמש</label>
+                    <input type="text" id="user" autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label>סיסמה</label>
+                    <input type="password" id="pass">
+                </div>
+                <button onclick="login()" class="btn btn-main">היכנסו</button>
+                <p id="errorMsg" class="error-msg">פרטים שגויים, נסו שוב</p>
+            </div>
+        </div>
+
+        <!-- המערכת הפנימית -->
+        <div id="main-app" class="hidden">
+            
+            <div class="nav-bar">
+                <div class="welcome-text">
+                    <span id="welcomeText">ברוכה הבאה!</span>
+                    <button onclick="logout()" class="btn btn-logout">התנתק</button>
+                </div>
+                <div class="nav-item active" onclick="switchTab('tab-dashboard', this)">לוח בקרה יומי</div>
+                <div class="nav-item" onclick="switchTab('tab-full-roster', this)">טבלת תורנויות מלאה</div>
+                <div class="nav-item" onclick="switchTab('tab-tasks', this)">לוקחים אחריות</div>
+                <div class="nav-item" onclick="switchTab('tab-plenary', this)">מליאות צוות</div>
+                <div class="nav-item" onclick="switchTab('tab-rooms', this)">שיבוץ חדרים בתאריכים</div>
+                <div class="nav-item" onclick="window.open('https://drive.google.com/drive/folders/1B8_ARbDUM21uumQtWgs_DzfrOW7i-maD', '_blank')">Drive צוות</div>
+                <div class="nav-item" onclick="window.open('https://padlet.com/ellakarmy/padlet-s0239l70oituneqlqym5', '_blank')">Padlet</div>
+            </div>
+
+            <!-- טאב 1: לוח בקרה יומי -->
+            <div id="tab-dashboard" class="tab-content">
+                
+                <div class="card monthly-calendar-container">
+                    <h2 class="title">
+                        לוח חודשי
+                        <button id="btnEditCalendar" class="btn btn-edit hidden" onclick="triggerCalendarUpload()">העלאת לוח חדש</button>
+                    </h2>
+                    <input type="file" id="calendarUploadInput" accept="image/*" class="hidden" onchange="handleCalendarUpload(event)">
+                    
+                    <div id="noCalendarPlaceholder" class="upload-overlay">
+                        לוח חודשי טרם הועלה.<br><br>צוות ההנהלה יכול ללחוץ על "העלאת לוח חדש" לבחירת קובץ.
+                    </div>
+                    
+                    <img id="calendarImage" class="hidden" alt="לוח חודש">
+                </div>
+
+                <div class="card">
+                    <h2 class="title">
+                        הודעות שוטפות מצוות הניהול
+                        <button id="btnEditAnnouncements" class="btn btn-edit hidden" onclick="toggleEditAnnouncements()">ערוך הודעות</button>
+                    </h2>
+                    <div id="announcementsDisplay" class="announcements-wrapper">
+                        <div style="text-align:center; color:#7f8c8d;">אין הודעות חדשות כרגע.</div>
+                    </div>
+                    <textarea id="announcementsInput" class="edit-textarea hidden" placeholder="הקלידי כאן את ההודעות. כל ירידת שורה (Enter) תייצר אוטומטית הודעה חדשה ונפרדת."></textarea>
+                </div>
+
+                <div class="card">
+                    <h2 class="title">
+                        <span>תורנויות להיום (<span id="todayNameDisplay"></span>)</span>
+                    </h2>
+                    <ul id="dailyRosterList" class="daily-roster-list"></ul>
+                </div>
+
+            </div>
+
+            <!-- טאב 2: תורנויות מלא -->
+            <div id="tab-full-roster" class="card tab-content hidden">
+                <h2 class="title">
+                    מערכת תורנות מורות.ים תשפ"ז
+                    <button id="btnEditFullRoster" class="btn btn-edit hidden" onclick="toggleEditFullRoster()">ערוך טבלה</button>
+                </h2>
+                <div class="table-wrapper">
+                    <table class="table" id="fullRosterTable">
+                        <thead>
+                            <tr>
+                                <th>שעה</th>
+                                <th>מקום</th>
+                                <th>יום ראשון</th>
+                                <th>יום שני</th>
+                                <th>יום שלישי</th>
+                                <th>יום רביעי</th>
+                                <th>יום חמישי</th>
+                                <th>יום שישי</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fullRosterBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- טאב 3: לוקחים אחריות -->
+            <div id="tab-tasks" class="card tab-content hidden">
+                <h2 class="title">
+                    לוקחים אחריות ב"שלנו"
+                    <button id="btnEditTasks" class="btn btn-edit hidden" onclick="toggleEditTasks()">ערוך טבלה</button>
+                </h2>
+                <div class="table-wrapper">
+                    <table class="table" id="tasksTable">
+                        <thead>
+                            <tr>
+                                <th>תאריך</th>
+                                <th>צוות אחראי</th>
+                                <th>נושאים ואירועים</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tasksBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- טאב 4: מליאות צוות -->
+            <div id="tab-plenary" class="card tab-content hidden">
+                <h2 class="title">
+                    מליאות צוות - תשפ"ז
+                    <button id="btnEditPlenary" class="btn btn-edit hidden" onclick="toggleEditPlenary()">ערוך טבלה</button>
+                </h2>
+                <div class="table-wrapper">
+                    <table class="table" id="plenaryTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 150px;">תאריך</th>
+                                <th>נושא המליאה</th>
+                            </tr>
+                        </thead>
+                        <tbody id="plenaryBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- טאב 5: חדרים לפי תאריכים -->
+            <div id="tab-rooms" class="card tab-content hidden">
+                <h2 class="title" style="margin-bottom: 5px;">יומן שיבוץ מרחבי למידה</h2>
+                <p style="color: #7f8c8d; margin-bottom: 25px; text-align: center;">בחרי תאריך כדי לצפות בשיבוצים השמורים או לשריין חדר לעתיד.</p>
+                
+                <div class="date-picker-container">
+                    <button class="btn-date-nav" onclick="changeRoomDate(1)">&#8594;</button> <!-- חץ ימינה לתאריך הבא (בעברית זה הפוך) -->
+                    <input type="date" id="roomDateInput" onchange="onRoomDateChanged()">
+                    <button class="btn-date-nav" onclick="changeRoomDate(-1)">&#8592;</button> <!-- חץ שמאלה לתאריך הקודם -->
+                </div>
+                
+                <div id="currentRoomDateDisplay" class="current-date-display"></div>
+
+                <div class="rooms-grid" id="roomsContainer"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- ניהול משתמשים והרשאות ---
+        let currentUser = '';
+        const admins = ['ella', 'ayelet', 'yonit', 'yaara', 'yaya'];
+        const namesMap = { 'ella': 'אלה (סגנית)', 'ayelet': 'אילת (מנהלת)', 'yonit': 'יונית (יועצת)', 'yaara': 'יערה (מנהלנית)', 'yaya': 'יערה (מנהלנית)' };
+
+        // --- נתונים התחלתיים ---
+        const defaultRoster = [
+            { time: '7:45-8:00', loc: 'מבואת א-ב + חצר', sun: 'יעל', mon: 'מעין', tue: 'ליטל', wed: 'רונאת', thu: 'ליטל', fri: 'מעין' },
+            { time: '7:45-8:00', loc: 'מבואת ג\'-ו\' + חצר אחורית', sun: 'אלמוג', mon: 'קרין', tue: 'קרין', wed: 'אלמוג', thu: 'אורלי', fri: 'גילה' },
+            { time: '7:45-8:00', loc: 'אמפיגן', sun: 'מור', mon: 'יעל', tue: 'רונאת', wed: 'מור', thu: 'דנה', fri: 'אלה' },
+
+            { time: '9:45-10:10', loc: 'מבואת א\'-ב\'', sun: 'רוני', mon: 'קארין מסוט', tue: 'יונית', wed: 'יסמין', thu: 'יערית', fri: 'ענת' },
+            { time: '9:45-10:10', loc: 'חצר א\'-ב\'', sun: 'מעין', mon: 'ליטל', tue: 'רחלי', wed: 'עדן', thu: 'דויד', fri: 'יעל' },
+            { time: '9:45-10:10', loc: 'מבואת ג\'-ד\'', sun: 'זיינה', mon: 'מיכל הורביץ', tue: 'אוהאר', wed: 'הילה', thu: 'קייסי', fri: 'ניבה' },
+            { time: '9:45-10:10', loc: 'מבואת ה-ו ואמפיגן תחתון', sun: 'קורל', mon: 'הדר', tue: 'דנה', wed: 'חלי', thu: 'שירה', fri: 'שירן' },
+            { time: '9:45-10:10', loc: 'אמפיגן עליון וספרייה', sun: 'עודי', mon: 'רונאת', tue: 'אלמוג', wed: 'גילה', thu: 'מור', fri: 'רלי' },
+            { time: '9:45-10:10', loc: 'חצר אחורית', sun: 'אלה', mon: 'מיכל שלומי', tue: 'אורפז', wed: 'טל', thu: 'ברכה', fri: 'קרין' },
+
+            { time: '11:45-12:00', loc: 'מבואת א\'-ב\'', sun: 'יסמין', mon: 'יסמין', tue: 'יונית', wed: 'ענת', thu: 'הילה', fri: '' },
+            { time: '11:45-12:00', loc: 'חצר א\'-ב\'', sun: 'ענת', mon: 'עודיי', tue: 'מיכל שלומי', wed: 'עודיי', thu: 'מיכל הורוביץ', fri: '' },
+            { time: '11:45-12:00', loc: 'מבואת ג\'-ד\'', sun: 'יערית', mon: 'אלה', tue: 'רלי', wed: 'אורפז', thu: 'זיינה', fri: '' },
+            { time: '11:45-12:00', loc: 'מבואת ה-ו\' ואמפיגן תחתון', sun: 'שירן', mon: 'שירה', tue: 'קורל', wed: 'נופר', thu: 'חלי', fri: '' },
+            { time: '11:45-12:00', loc: 'אמפיגן עליון וספרייה', sun: 'אזהאר', mon: 'שירן', tue: 'ברכה', wed: 'שירה', thu: 'גילה', fri: '' },
+            { time: '11:45-12:00', loc: 'חצר אחורית', sun: 'ברכה', mon: 'לבנת', tue: 'הדר', wed: 'רלי', thu: 'הדר', fri: '' }
+        ];
+
+        const defaultPlenaryData = [
+            { date: '1/9', topic: 'הרמת כוסית ראש השנה' }, { date: '8/9', topic: 'הדרכת גלים פרו + תקשוב(מיכל שלומי)' },
+            { date: '15/9', topic: 'נציג/ה הסתדרות המורים + נהלים ושגרות' }, { date: '6/10', topic: 'פעילות גיבוש לצוות' },
+            { date: '13/10', topic: 'השתלמות מפגש 1' }, { date: '20/10', topic: 'שכבת ב\' משתפת ומארחת' },
+            { date: '3/11', topic: 'שכבת ג\' משתפת ומארחת' }, { date: '10/11', topic: 'השתלמות מפגש 2' },
+            { date: '17/11', topic: 'ישיבות פדגוגיות, ימי הורים ותעודות' }, { date: '24/11', topic: 'השתלמות מפגש 3' },
+            { date: '1/12', topic: 'מליאה בחסות יונית ורונאת' }, { date: '15/12', topic: 'השתלמות מפגש 4' },
+            { date: '22/12', topic: 'שכבת ד\' משתפת ומארחת' }, { date: '29/12', topic: 'מפגש השתלמות 5' },
+            { date: '5/1', topic: 'שכבת ה משתפת ומארחת' }, { date: '12/1', topic: 'מפגש השתלמות 6' },
+            { date: '19/1', topic: 'מליאה בחסות יונית' }, { date: '26/1', topic: 'מפגש השתלמות 7' },
+            { date: '2/2', topic: 'שכבת ו\' משתפת ומארחת' }, { date: '9/2', topic: 'מוגנות ברשת - מיכל שלומי' },
+            { date: '16/2', topic: 'מפגש השתלמות 8' }, { date: '23/2', topic: 'מפגש השתלמות 9' },
+            { date: '2/3', topic: 'שכבת א\' משתפת ומארחת' }, { date: '9/3', topic: 'מפגש השתלמות 10' },
+            { date: '16/3', topic: 'מפגש רכזות מקצוע' }, { date: '30/3', topic: 'צוות חינוך מיוחד' },
+            { date: '6/4', topic: 'קומות- אתגרים והכלחות' }, { date: '4/5', topic: 'מפגש רכזות מקצוע' },
+            { date: '25/5', topic: 'צוות אנגלית' }, { date: '1/6', topic: 'תעודות' },
+            { date: '8/6', topic: 'צוות מדעים' }, { date: '15/6', topic: 'זמן כתיבת תעודות' },
+            { date: '29/6', topic: 'מליאת סיכום שנה' }
+        ];
+
+        const defaultTasks = [
+            { date: '4/9', team: 'מחנכות ב\'- מעין וליטל', event: 'טקס פתיחת שנה' }, { date: '', team: 'שכבת ב', event: 'טקס תורה' },
+            { date: '', team: 'שכבת ב', event: 'ב\' קפה- יום המשפחה' }, { date: '', team: 'שכבת ג', event: 'טקס חנוכה' },
+            { date: '', team: 'שכבת ד', event: 'יום הראשונים' }, { date: '', team: 'שכבת ה', event: 'סדר פסח' },
+            { date: '', team: 'שכבת ו', event: 'יום הזיכרון לחללי מערכות ישראל' }, { date: '', team: 'שכבת ו', event: 'בנות מצווה' },
+            { date: '', team: 'רויטל, יונית', event: 'יום המעשים הטובים' }, { date: '', team: '', event: 'פורים' },
+            { date: '', team: 'צוות חינוך גופני', event: 'שבוע ההליכה' }, { date: '24/1', team: 'צוות מדעים', event: 'שבוע ירוק ט"ו בשבט בשיתוף שבוע החלל' },
+            { date: '25/10', team: 'צוות מדעים', event: 'שבוע קרקס מדעי' }, { date: '27/12', team: 'שירה בשיתוף מורות שפה', event: 'שבוע השפה העברי' },
+            { date: '', team: 'שירה', event: 'שבוע הספר' }, { date: '3/12', team: 'גילה בשיתוף צוות מתמטיקה', event: 'חנומטיקה' }
+        ];
+
+        const roomsList = ['מטבח', 'דינאמיקלאס', 'דינאמיקליק', 'כיתה אימרסיבית'];
+
+        let isEditingAnnouncements = false;
+        let isEditingRoster = false;
+        let isEditingTasks = false;
+        let isEditingPlenary = false;
+        
+        let currentRoster = [...defaultRoster];
+        let currentTasks = [...defaultTasks];
+        let currentPlenary = [...defaultPlenaryData];
+        
+        let roomSnapshotUnsubscribe = null;
+
+        // עזרים לתאריך
+        function getTodayString() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+        
+        function getFriendlyDate(dateStr) {
+            const daysHeb = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+            const d = new Date(dateStr);
+            return `יום ${daysHeb[d.getDay()]}, ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+        }
+
+        function login() {
+            const u = document.getElementById('user').value.toLowerCase().trim();
+            const p = document.getElementById('pass').value;
+            
+            let isLoginValid = false;
+            let isAdmin = false;
+
+            if (u !== '') {
+                if (admins.includes(u)) {
+                    if (p === 'admin123') { isLoginValid = true; isAdmin = true; }
+                } else {
+                    if (p === '123') { isLoginValid = true; }
+                }
+            }
+
+            if (isLoginValid) {
+                currentUser = u;
+                document.getElementById('welcomeText').innerText = 'ברוכה הבאה, ' + (namesMap[u] || u) + '!';
+                document.getElementById('view-login').classList.add('hidden');
+                document.getElementById('main-app').classList.remove('hidden');
+                
+                if (isAdmin) {
+                    document.getElementById('btnEditAnnouncements').classList.remove('hidden');
+                    document.getElementById('btnEditCalendar').classList.remove('hidden');
+                    document.getElementById('btnEditFullRoster').classList.remove('hidden');
+                    document.getElementById('btnEditTasks').classList.remove('hidden');
+                    document.getElementById('btnEditPlenary').classList.remove('hidden');
+                } else {
+                    document.getElementById('btnEditAnnouncements').classList.add('hidden');
+                    document.getElementById('btnEditCalendar').classList.add('hidden');
+                    document.getElementById('btnEditFullRoster').classList.add('hidden');
+                    document.getElementById('btnEditTasks').classList.add('hidden');
+                    document.getElementById('btnEditPlenary').classList.add('hidden');
+                }
+                
+                initDatabaseSync(); 
+            } else {
+                document.getElementById('errorMsg').style.display = 'block';
+            }
+        }
+
+        function logout() {
+            currentUser = '';
+            document.getElementById('user').value = '';
+            document.getElementById('pass').value = '';
+            document.getElementById('errorMsg').style.display = 'none';
+            document.getElementById('view-login').classList.remove('hidden');
+            document.getElementById('main-app').classList.add('hidden');
+            document.querySelectorAll('.btn-edit').forEach(btn => btn.classList.add('hidden'));
+            if(roomSnapshotUnsubscribe) { roomSnapshotUnsubscribe(); roomSnapshotUnsubscribe = null; }
+        }
+
+        function switchTab(tabId, element) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            document.getElementById(tabId).classList.remove('hidden');
+            element.classList.add('active');
+        }
+
+        function initDatabaseSync() {
+            window.onSnapshot(window.doc(window.db, "portal", "announcements"), (doc) => {
+                const text = doc.exists() && doc.data().text ? doc.data().text : "";
+                const displayObj = document.getElementById('announcementsDisplay');
+                if (text.trim() === '') {
+                    displayObj.innerHTML = '<div style="text-align:center; color:#7f8c8d; padding:20px;">אין הודעות חדשות כרגע.</div>';
+                } else {
+                    const lines = text.split('\n').filter(line => line.trim() !== '');
+                    displayObj.innerHTML = lines.map(line => `<div class="announcement-item">${line}</div>`).join('');
+                }
+                document.getElementById('announcementsInput').value = text;
+            }, (error) => console.error("Firebase Error:", error));
+
+            window.onSnapshot(window.doc(window.db, "portal", "calendar"), (doc) => {
+                if (doc.exists() && doc.data().url) {
+                    document.getElementById('calendarImage').src = doc.data().url;
+                    document.getElementById('calendarImage').classList.remove('hidden');
+                    document.getElementById('noCalendarPlaceholder').classList.add('hidden');
+                } else {
+                    document.getElementById('calendarImage').classList.add('hidden');
+                    document.getElementById('noCalendarPlaceholder').classList.remove('hidden');
+                }
+            });
+
+            window.onSnapshot(window.doc(window.db, "portal", "rosterMatrix"), (doc) => {
+                if (doc.exists() && doc.data().data) { currentRoster = doc.data().data; } else { currentRoster = defaultRoster; }
+                if (!isEditingRoster) renderFullRoster(currentRoster);
+                renderDailyRoster(currentRoster); 
+            });
+
+            window.onSnapshot(window.doc(window.db, "portal", "tasks"), (doc) => {
+                if (doc.exists() && doc.data().data) currentTasks = doc.data().data; else currentTasks = defaultTasks;
+                if (!isEditingTasks) renderTasks(currentTasks);
+            });
+            
+            window.onSnapshot(window.doc(window.db, "portal", "plenary"), (doc) => {
+                if (doc.exists() && doc.data().data) currentPlenary = doc.data().data; else currentPlenary = defaultPlenaryData;
+                if (!isEditingPlenary) renderPlenary(currentPlenary);
+            });
+
+            // הפעלת לוח החדרים לתאריך הנוכחי
+            const dateInput = document.getElementById('roomDateInput');
+            dateInput.value = getTodayString();
+            loadRoomsForDate(dateInput.value);
+        }
+
+        async function toggleEditAnnouncements() {
+            const btn = document.getElementById('btnEditAnnouncements');
+            const display = document.getElementById('announcementsDisplay');
+            const input = document.getElementById('announcementsInput');
+            if (isEditingAnnouncements) {
+                btn.innerText = 'ערוך הודעות';
+                btn.classList.replace('btn-save', 'btn-edit');
+                input.classList.add('hidden');
+                display.classList.remove('hidden');
+                isEditingAnnouncements = false;
+                await window.setDoc(window.doc(window.db, "portal", "announcements"), { text: input.value });
+            } else {
+                btn.innerText = 'שמור הודעות';
+                btn.classList.replace('btn-edit', 'btn-save');
+                display.classList.add('hidden');
+                input.classList.remove('hidden');
+                isEditingAnnouncements = true;
+            }
+        }
+
+        function triggerCalendarUpload() { document.getElementById('calendarUploadInput').click(); }
+        function handleCalendarUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            document.getElementById('btnEditCalendar').innerText = 'שומר בענן...';
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_SIZE = 1400; 
+                    let width = img.width; let height = img.height;
+                    if (width > height && width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; } 
+                    else if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; }
+                    canvas.width = width; canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                    window.setDoc(window.doc(window.db, "portal", "calendar"), { url: dataUrl })
+                        .then(() => { document.getElementById('btnEditCalendar').innerText = 'העלאת לוח חדש'; })
+                        .catch((error) => { document.getElementById('btnEditCalendar').innerText = 'העלאת לוח חדש'; alert('שגיאת הרשאות Firebase.'); });
+                }
+                img.src = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function renderDailyRoster(rosterData) {
+            const daysEng = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+            const daysHeb = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+            const todayIndex = new Date().getDay();
+            const todayKey = daysEng[todayIndex];
+            
+            document.getElementById('todayNameDisplay').innerText = 'יום ' + daysHeb[todayIndex];
+            const list = document.getElementById('dailyRosterList');
+            list.innerHTML = '';
+
+            if (todayIndex === 6) { list.innerHTML = '<li class="no-roster">שבת שלום! אין תורנויות היום.</li>'; return; }
+
+            const grouped = {};
+            let hasDuties = false;
+            
+            rosterData.forEach(row => {
+                const dutyName = row[todayKey];
+                if (dutyName && dutyName.trim() !== '') {
+                    hasDuties = true;
+                    if (!grouped[row.time]) grouped[row.time] = [];
+                    grouped[row.time].push({ loc: row.loc, name: dutyName });
+                }
+            });
+
+            if (!hasDuties) { list.innerHTML = '<li class="no-roster">לא הוזנו תורנויות ליום זה.</li>'; return; }
+
+            for (const [time, duties] of Object.entries(grouped)) {
+                list.innerHTML += `<div class="daily-time-header">הפסקה: ${time}</div>`;
+                duties.forEach(d => { list.innerHTML += `<li><span class="roster-time">${d.loc}</span><span class="roster-details">תורנית: ${d.name}</span></li>`; });
+            }
+        }
+
+        function renderFullRoster(data) {
+            const tbody = document.getElementById('fullRosterBody');
+            tbody.innerHTML = '';
+            const keys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri'];
+            let lastTime = '';
+            
+            data.forEach((row, rIndex) => {
+                if (lastTime !== '' && row.time !== lastTime) { tbody.innerHTML += `<tr class="separator-row"><td colspan="8"></td></tr>`; }
+                let timeDisplay = (row.time !== lastTime) ? row.time : '';
+                lastTime = row.time;
+
+                let html = `<tr><td style="font-weight:bold; color:#27ae60; white-space:nowrap;">${timeDisplay}</td><td style="font-weight:bold;">${row.loc}</td>`;
+                keys.forEach(k => { html += `<td class="editable-cell" ${isEditingRoster ? `contenteditable="true" id="rost-${rIndex}-${k}"` : ''}>${row[k] || ''}</td>`; });
+                html += `</tr>`;
+                tbody.innerHTML += html;
+            });
+        }
+
+        async function toggleEditFullRoster() {
+            const btn = document.getElementById('btnEditFullRoster');
+            const table = document.getElementById('fullRosterTable');
+            if (isEditingRoster) {
+                btn.innerText = 'ערוך טבלה';
+                btn.classList.replace('btn-save', 'btn-edit');
+                table.classList.remove('is-editing');
+                isEditingRoster = false;
+                const keys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri'];
+                
+                const newData = currentRoster.map((row, rIndex) => {
+                    let newRow = { time: row.time, loc: row.loc };
+                    keys.forEach(k => { 
+                        const el = document.getElementById(`rost-${rIndex}-${k}`);
+                        if(el) newRow[k] = el.innerText.trim(); 
+                    });
+                    return newRow;
+                });
+                await window.setDoc(window.doc(window.db, "portal", "rosterMatrix"), { data: newData });
+            } else {
+                btn.innerText = 'שמור שינויים';
+                btn.classList.replace('btn-edit', 'btn-save');
+                table.classList.add('is-editing');
+                isEditingRoster = true;
+                renderFullRoster(currentRoster);
+            }
+        }
+
+        function renderTasks(data) {
+            const tbody = document.getElementById('tasksBody');
+            tbody.innerHTML = '';
+            data.forEach((row, i) => {
+                tbody.innerHTML += `<tr>
+                    <td class="editable-cell" style="font-weight:bold;" ${isEditingTasks ? `contenteditable="true" id="task-date-${i}"` : ''}>${row.date}</td>
+                    <td class="editable-cell" ${isEditingTasks ? `contenteditable="true" id="task-team-${i}"` : ''}>${row.team}</td>
+                    <td class="editable-cell" ${isEditingTasks ? `contenteditable="true" id="task-event-${i}"` : ''}>${row.event}</td>
+                </tr>`;
+            });
+            if(isEditingTasks) { tbody.innerHTML += `<tr><td colspan="3" style="text-align:center;"><button class="btn-small-green" onclick="addNewTaskRow()">+ הוסף שורה חדשה</button></td></tr>`; }
+        }
+        window.addNewTaskRow = function() { currentTasks.push({date:'', team:'', event:''}); renderTasks(currentTasks); }
+
+        async function toggleEditTasks() {
+            const btn = document.getElementById('btnEditTasks');
+            const table = document.getElementById('tasksTable');
+            if (isEditingTasks) {
+                btn.innerText = 'ערוך טבלה';
+                btn.classList.replace('btn-save', 'btn-edit');
+                table.classList.remove('is-editing');
+                isEditingTasks = false;
+                const newData = [];
+                for(let i=0; i<currentTasks.length; i++) {
+                    const dateEl = document.getElementById(`task-date-${i}`);
+                    if(dateEl) { newData.push({ date: dateEl.innerText.trim(), team: document.getElementById(`task-team-${i}`).innerText.trim(), event: document.getElementById(`task-event-${i}`).innerText.trim() }); }
+                }
+                await window.setDoc(window.doc(window.db, "portal", "tasks"), { data: newData });
+            } else {
+                btn.innerText = 'שמור שינויים';
+                btn.classList.replace('btn-edit', 'btn-save');
+                table.classList.add('is-editing');
+                isEditingTasks = true;
+                renderTasks(currentTasks);
+            }
+        }
+
+        function renderPlenary(data) {
+            const tbody = document.getElementById('plenaryBody');
+            tbody.innerHTML = '';
+            data.forEach((row, i) => {
+                tbody.innerHTML += `<tr>
+                    <td class="editable-cell" style="font-weight:bold;" ${isEditingPlenary ? `contenteditable="true" id="plenary-date-${i}"` : ''}>${row.date}</td>
+                    <td class="editable-cell" ${isEditingPlenary ? `contenteditable="true" id="plenary-topic-${i}"` : ''}>${row.topic}</td>
+                </tr>`;
+            });
+            if(isEditingPlenary) { tbody.innerHTML += `<tr><td colspan="2" style="text-align:center;"><button class="btn-small-green" onclick="addNewPlenaryRow()">+ הוסף מליאה חדשה</button></td></tr>`; }
+        }
+        window.addNewPlenaryRow = function() { currentPlenary.push({date:'', topic:''}); renderPlenary(currentPlenary); }
+
+        async function toggleEditPlenary() {
+            const btn = document.getElementById('btnEditPlenary');
+            const table = document.getElementById('plenaryTable');
+            if (isEditingPlenary) {
+                btn.innerText = 'ערוך טבלה';
+                btn.classList.replace('btn-save', 'btn-edit');
+                table.classList.remove('is-editing');
+                isEditingPlenary = false;
+                const newData = [];
+                for(let i=0; i<currentPlenary.length; i++) {
+                    const dateEl = document.getElementById(`plenary-date-${i}`);
+                    if(dateEl) { newData.push({ date: dateEl.innerText.trim(), topic: document.getElementById(`plenary-topic-${i}`).innerText.trim() }); }
+                }
+                await window.setDoc(window.doc(window.db, "portal", "plenary"), { data: newData });
+            } else {
+                btn.innerText = 'שמור שינויים';
+                btn.classList.replace('btn-edit', 'btn-save');
+                table.classList.add('is-editing');
+                isEditingPlenary = true;
+                renderPlenary(currentPlenary);
+            }
+        }
+
+        // --- מערכת שיבוץ חדרים מבוססת תאריך ---
+        window.changeRoomDate = function(days) {
+            const dateInput = document.getElementById('roomDateInput');
+            const d = new Date(dateInput.value);
+            d.setDate(d.getDate() + days);
+            
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            
+            dateInput.value = `${year}-${month}-${day}`;
+            loadRoomsForDate(dateInput.value);
+        }
+
+        window.onRoomDateChanged = function() {
+            loadRoomsForDate(document.getElementById('roomDateInput').value);
+        }
+
+        function loadRoomsForDate(dateStr) {
+            if (roomSnapshotUnsubscribe) { roomSnapshotUnsubscribe(); }
+            
+            document.getElementById('currentRoomDateDisplay').innerText = `תצוגת שיבוצים עבור: ${getFriendlyDate(dateStr)}`;
+            
+            // חיבור ספציפי למסמך הנתונים של התאריך הנבחר
+            const dbDocName = "rooms_" + dateStr;
+            roomSnapshotUnsubscribe = window.onSnapshot(window.doc(window.db, "portal", dbDocName), (doc) => {
+                renderRooms(doc.exists() ? doc.data() : {});
+            });
+        }
+
+        function renderRooms(data) {
+            const container = document.getElementById('roomsContainer');
+            container.innerHTML = '';
+            const hours = [1, 2, 3, 4, 5, 6];
+            
+            roomsList.forEach(room => {
+                let html = `<div class="room-card-detailed"><div class="room-header">${room}</div>`;
+                hours.forEach(h => {
+                    const dbKey = `${room}_${h}`;
+                    const bookedBy = data[dbKey] || '';
+                    const isBooked = bookedBy !== '';
+                    html += `
+                        <div class="hour-row">
+                            <span class="hour-num">שעה ${h}</span>
+                            ${isBooked 
+                                ? `<span class="hour-booked-by">${bookedBy}</span>
+                                   <button class="btn-cancel-small" onclick="bookRoomByHour('${room}', ${h}, true)">ביטול</button>`
+                                : `<span class="hour-booked-by"></span>
+                                   <button class="btn-book-small" onclick="bookRoomByHour('${room}', ${h}, false)">שריון</button>`
+                            }
+                        </div>`;
+                });
+                html += `</div>`;
+                container.innerHTML += html;
+            });
+        }
+
+        window.bookRoomByHour = async function(room, hour, isCancel) {
+            const dateStr = document.getElementById('roomDateInput').value;
+            const dbDocName = "rooms_" + dateStr;
+            const dbKey = `${room}_${hour}`;
+            
+            if(isCancel) {
+                await window.setDoc(window.doc(window.db, "portal", dbDocName), { [dbKey]: '' }, { merge: true });
+            } else {
+                const name = prompt(`הקלידו שם כיתה/מורה לשיבוץ ל${room}\nבתאריך ${getFriendlyDate(dateStr)}\nבשעה ${hour}:`);
+                if(name && name.trim() !== '') {
+                    await window.setDoc(window.doc(window.db, "portal", dbDocName), { [dbKey]: name.trim() }, { merge: true });
+                }
+            }
+        }
+    </script>
+</body>
+</html>
