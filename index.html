@@ -1,737 +1,1876 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>שלנו - פורטל צוות חינוכי</title>
-    
-    <style>
-        /* --- סגנונות בסיס --- */
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #d8e5d6; margin: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; color: #333; }
-        .header-img { max-width: 450px; width: 100%; margin: 20px 0; }
-        
-        /* --- קונטיינרים --- */
-        .app-container { width: 100%; max-width: 1200px; padding: 0 15px 30px 15px; box-sizing: border-box; }
-        .card { background-color: #ffffff; padding: 25px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 25px; animation: fadeIn 0.4s ease-out; position: relative; width: 100%; box-sizing: border-box; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        
-        .title { color: #2c3e50; margin-top: 0; margin-bottom: 20px; font-size: 1.5em; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-        
-        /* --- כניסה --- */
-        .login-wrapper { display: flex; justify-content: center; width: 100%; }
-        .login-card { max-width: 350px; width: 100%; text-align: center; margin: 0 auto; }
-        .input-group { margin-bottom: 15px; text-align: right; }
-        .input-group label { display: block; color: #777; font-size: 0.9em; margin-bottom: 5px; font-weight: bold; }
-        .input-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 10px; font-size: 1em; box-sizing: border-box; background-color: #fafafa; }
-        .error-msg { color: #e74c3c; font-size: 0.9em; margin-top: 10px; display: none; font-weight: bold; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0E1A33">
+<title>שלנו | פורטל הצוות</title>
+<link rel="icon" href="illustration_and_text.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0E1A33; --ink-2:#15264A; --ink-3:#203766;
+  --grid-line:rgba(140,170,255,.09);
+  --paper:#F2F4F8; --surface:#FFFFFF; --sunken:#F7F8FB;
+  --border:#E2E7EF; --border-2:#CDD5E2;
+  --text:#101B33; --text-2:#46526B; --text-3:#7A859A;
+  --primary:#2F6BFF; --primary-600:#1E56E6; --primary-50:#EEF3FF; --primary-100:#DCE6FF;
+  --green:#1F8F64; --green-50:#E7F6EF; --green-100:#C7EAD9;
+  --red:#D23F4C; --red-50:#FDEEF0; --red-100:#F7CDD2;
+  --amber:#A86F0A; --amber-50:#FCF3DF;
+  --violet:#6A4FE0; --violet-50:#F1EEFE;
+  --r-xl:22px; --r-lg:16px; --r-md:12px; --r-sm:9px;
+  --sb-w:268px;
+  --shadow-pop:0 22px 60px -16px rgba(14,26,51,.45), 0 2px 8px rgba(14,26,51,.10);
+  --font:'IBM Plex Sans Hebrew','IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);font-size:15px;line-height:1.55;color:var(--text);background:var(--paper);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--primary)}
+[hidden]{display:none!important}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.grow{flex:1;min-width:0}
+.muted{color:var(--text-3)}
+.num{font-variant-numeric:tabular-nums}
 
-        /* --- כפתורים --- */
-        .btn { padding: 10px 20px; border: none; border-radius: 10px; font-size: 1em; font-weight: bold; cursor: pointer; color: #ffffff; transition: all 0.2s; text-align: center; display: inline-block; }
-        .btn-main { background-color: #27ae60; width: 100%; font-size: 1.1em; padding: 12px; }
-        .btn-main:hover { background-color: #2ecc71; }
-        .btn-edit { background-color: #f39c12; color: white; padding: 6px 12px; font-size: 0.85em; border-radius: 8px; }
-        .btn-edit:hover { background-color: #e67e22; }
-        .btn-save { background-color: #27ae60; color: white; padding: 6px 12px; font-size: 0.85em; border-radius: 8px; }
-        .btn-logout { background-color: #e74c3c; padding: 8px 15px; font-size: 0.9em; }
-        
-        /* --- תפריט ניווט עליון --- */
-        .nav-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 25px; background: white; padding: 15px; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
-        .nav-item { padding: 8px 16px; border-radius: 20px; background: #f0f3f4; color: #34495e; cursor: pointer; font-weight: bold; transition: all 0.2s; font-size: 0.95em; }
-        .nav-item:hover, .nav-item.active { background: #27ae60; color: white; }
-        .welcome-text { width: 100%; text-align: center; margin-bottom: 10px; color: #2c3e50; font-weight: bold; font-size: 1.2em; display: flex; justify-content: space-between; align-items: center; }
+/* ---------- buttons & fields ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 16px;border-radius:var(--r-sm);border:1px solid transparent;font-weight:500;font-size:14px;cursor:pointer;white-space:nowrap;text-decoration:none;transition:background-color .15s,border-color .15s,color .15s}
+.btn .ic{width:16px;height:16px}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-600)}
+.btn-secondary{background:var(--surface);border-color:var(--border-2);color:var(--text)}
+.btn-secondary:hover{background:var(--sunken);border-color:#B9C3D4}
+.btn-ghost{background:transparent;color:var(--text-2)}
+.btn-ghost:hover{background:var(--sunken);color:var(--text)}
+.btn-ghost.danger{color:var(--red)}
+.btn-ghost.danger:hover{background:var(--red-50)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-danger:hover{background:#B9313D}
+.btn-sm{height:32px;padding:0 12px;font-size:13.5px}
+.btn-block{width:100%}
+.btn[disabled]{opacity:.55;cursor:progress}
+.icon-btn{width:34px;height:34px;display:inline-grid;place-items:center;border-radius:var(--r-sm);border:1px solid transparent;background:transparent;color:var(--text-2);cursor:pointer;flex:none;padding:0}
+.icon-btn:hover{background:var(--sunken);color:var(--text)}
+.icon-btn.sm{width:28px;height:28px}
+.icon-btn.sm .ic{width:15px;height:15px}
 
-        /* --- מסך הבית המרכזי --- */
-        .monthly-calendar-container { width: 100%; text-align: center; }
-        .monthly-calendar-container img { width: 100%; max-height: 80vh; object-fit: contain; border-radius: 10px; border: 1px solid #eee; }
-        .upload-overlay { text-align: center; padding: 40px 20px; background: #f8f9f9; border: 2px dashed #bdc3c7; border-radius: 10px; color: #7f8c8d; font-weight: bold; font-size: 1.1em; }
-        
-        .announcements-wrapper { background-color: #fff9c4; padding: 15px; border-radius: 15px; border-right: 5px solid #f1c40f; min-height: 100px; }
-        .announcement-item { background: #ffffff; padding: 12px 15px; margin-bottom: 10px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); font-size: 1.05em; color: #2c3e50; display: flex; align-items: flex-start; gap: 10px; }
-        .announcement-item:last-child { margin-bottom: 0; }
-        .announcement-item::before { content: '•'; color: #f39c12; font-size: 1.5em; line-height: 0.8; }
-        .edit-textarea { width: 100%; min-height: 150px; padding: 15px; border-radius: 10px; border: 1px solid #ccc; font-family: inherit; font-size: 1.05em; box-sizing: border-box; line-height: 1.5; resize: vertical; }
-        
-        .daily-roster-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
-        .daily-roster-list li { background: #f8f9f9; padding: 15px; border-radius: 10px; border-right: 4px solid #2c3e50; display: flex; flex-direction: column; }
-        .roster-time { font-weight: bold; color: #2c3e50; font-size: 0.9em; margin-bottom: 5px; }
-        .roster-details { color: #27ae60; font-size: 1.05em; font-weight: bold; }
-        .no-roster { grid-column: 1 / -1; text-align: center; color: #7f8c8d; font-style: italic; padding: 20px; }
-        .daily-time-header { grid-column: 1 / -1; background: #e8f5e9; color: #27ae60; padding: 8px 15px; border-radius: 8px; font-weight: bold; font-size: 1.1em; border-right: 4px solid #27ae60; margin-top: 10px; }
-        .daily-time-header:first-child { margin-top: 0; }
+.field{display:block;margin-bottom:14px}
+.field>span:first-child{display:block;font-size:13px;font-weight:500;color:var(--text-2);margin-bottom:6px}
+.field input,.field select,.field textarea,.input{width:100%;height:42px;padding:0 12px;border:1px solid var(--border-2);border-radius:var(--r-sm);background:#fff;transition:border-color .15s,box-shadow .15s}
+.field textarea,textarea.input{height:auto;min-height:92px;padding:10px 12px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-100)}
+input[dir="ltr"]{text-align:left}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-error{color:var(--red);font-size:13.5px;margin:8px 0 0;font-weight:500}
+.hint{font-size:12.5px;color:var(--text-3);margin:-4px 0 14px}
+.check{display:inline-flex;align-items:center;gap:7px;font-size:14px;cursor:pointer}
+.check input{width:16px;height:16px;accent-color:var(--red)}
+.pw{display:flex;gap:6px}
+.pw input{flex:1}
+.pw .icon-btn{height:42px;width:42px;border-color:var(--border-2)}
 
-        /* --- טבלאות --- */
-        .table-wrapper { overflow-x: auto; }
-        .table { width: 100%; border-collapse: collapse; text-align: right; min-width: 900px; }
-        .table th, .table td { padding: 12px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
-        .table th { background: #f8f9f9; color: #7f8c8d; font-size: 0.9em; white-space: nowrap; font-weight: bold; }
-        .editable-cell { transition: background-color 0.2s; min-width: 80px; }
-        .is-editing .editable-cell { background-color: #fff8e1; border: 1px dashed #f1c40f; cursor: text; outline: none; }
-        .is-editing .editable-cell:focus { background-color: #ffffff; border: 1px solid #f39c12; }
-        .separator-row { background-color: #27ae60 !important; }
-        .separator-row td { height: 4px; padding: 0 !important; border: none !important; }
+.tag{display:inline-flex;align-items:center;height:21px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;background:var(--primary-50);color:#1D47B8;white-space:nowrap}
+.tag.green{background:var(--green-50);color:#16704D}
+.tag.red{background:var(--red-50);color:#A92835}
+.tag.gray{background:#EEF1F5;color:var(--text-2)}
+.tag.amber{background:var(--amber-50);color:#87580A}
+.tag.violet{background:var(--violet-50);color:#5236C4}
+.count{font-size:12.5px;color:var(--text-3);background:var(--sunken);border:1px solid var(--border);border-radius:999px;padding:0 8px;font-weight:500}
 
-        /* --- שיבוץ חדרים לפי תאריכים --- */
-        .date-picker-container { display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: 25px; background: #f8f9f9; padding: 15px; border-radius: 15px; border: 1px solid #e0e0e0; }
-        .date-picker-container input[type="date"] { padding: 10px 15px; border: 2px solid #27ae60; border-radius: 10px; font-size: 1.1em; font-family: inherit; color: #2c3e50; font-weight: bold; text-align: center; cursor: pointer; outline: none; }
-        .btn-date-nav { background: #27ae60; color: white; border: none; border-radius: 10px; width: 45px; height: 45px; font-size: 1.4em; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: 0.2s; }
-        .btn-date-nav:hover { background: #2ecc71; transform: scale(1.05); }
-        .current-date-display { text-align: center; color: #27ae60; font-size: 1.2em; font-weight: bold; margin-bottom: 20px; }
+/* ---------- login ---------- */
+.login{min-height:100vh;display:grid;place-items:center;padding:110px 16px 40px;background:var(--ink);position:relative;overflow:hidden}
+.login-bg{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:36px 36px;-webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 25%,transparent 72%);mask-image:radial-gradient(ellipse at 50% 45%,#000 25%,transparent 72%)}
+.login-glow{position:absolute;width:720px;height:720px;left:50%;top:48%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(47,107,255,.32),rgba(47,107,255,0) 62%);pointer-events:none}
+.login-panel{position:relative;width:100%;max-width:400px;background:#fff;border-radius:var(--r-xl);padding:0 32px 26px;box-shadow:var(--shadow-pop)}
+.login-logo{display:block;width:150px;height:150px;border-radius:18px;margin:0 auto 18px;transform:translateY(-62px) rotate(-2.5deg);margin-bottom:-40px;border:6px solid #fff;box-shadow:0 16px 36px -10px rgba(0,0,0,.55);background:#D8EFE4}
+.login h1{font-size:27px;font-weight:600;text-align:center;margin:0;letter-spacing:-.01em}
+.login-sub{text-align:center;color:var(--text-3);margin:2px 0 24px;font-size:14px}
+.login-help{font-size:12.5px;color:var(--text-3);text-align:center;margin:16px 0 0}
+.demo-note{margin-top:16px;padding:10px 12px;border-radius:var(--r-sm);background:var(--amber-50);color:#6E4806;font-size:13px;line-height:1.5}
+.boot{display:none;justify-content:center;padding:26px 0 18px}
+.booting #login-form,.booting .login-help{display:none}
+.booting .boot{display:flex}
+.spinner{width:26px;height:26px;border-radius:50%;border:3px solid var(--primary-100);border-top-color:var(--primary);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 
-        .rooms-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: start; }
-        .room-card-detailed { background: #ffffff; border: 1px solid #e0e0e0; border-radius: 15px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
-        .room-header { background: #27ae60; color: white; padding: 15px; font-weight: bold; text-align: center; font-size: 1.2em; }
-        .hour-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; border-bottom: 1px solid #f5f5f5; transition: background 0.2s; }
-        .hour-row:last-child { border-bottom: none; }
-        .hour-row:hover { background: #f9fbf9; }
-        .hour-num { font-weight: bold; color: #34495e; width: 60px; font-size: 1.05em; }
-        .hour-booked-by { color: #27ae60; font-weight: bold; flex-grow: 1; text-align: right; margin-right: 15px; font-size: 1.05em; }
-        .btn-book-small { background: #e8f5e9; color: #27ae60; border: 1px solid #c8e6c9; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 0.9em; font-weight: bold; transition: background 0.2s; }
-        .btn-book-small:hover { background: #d4edda; }
-        .btn-cancel-small { background: #fdedec; color: #e74c3c; border: 1px solid #fadbd8; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 0.9em; font-weight: bold; transition: background 0.2s; }
-        .btn-cancel-small:hover { background: #fadbd8; }
+/* ---------- shell ---------- */
+.sidebar{position:fixed;inset-block:0;inset-inline-start:0;width:var(--sb-w);background:var(--ink);color:#C6D0E6;display:flex;flex-direction:column;z-index:40}
+.sb-brand{display:flex;align-items:center;gap:12px;padding:20px 20px 18px;border-bottom:1px solid rgba(255,255,255,.07);text-decoration:none}
+.sb-brand img{width:46px;height:46px;border-radius:12px;background:#D8EFE4;object-fit:cover;flex:none}
+.sb-brand strong{display:block;color:#fff;font-size:18px;font-weight:600;line-height:1.2}
+.sb-brand span{font-size:12.5px;color:#8C9AB8}
+.sb-nav{flex:1;overflow-y:auto;padding:16px 12px 8px}
+.nav-group{margin-bottom:18px}
+.nav-label{font-size:12px;color:#6E7EA0;padding:0 10px 6px;font-weight:500}
+.nav-item{display:flex;align-items:center;gap:11px;width:100%;padding:8px 10px;border-radius:10px;color:#C6D0E6;text-decoration:none;font-size:14.5px;position:relative;line-height:1.35}
+.nav-item:hover{background:rgba(255,255,255,.05);color:#fff}
+.nav-item.active{background:rgba(47,107,255,.18);color:#fff}
+.nav-item.active::before{content:"";position:absolute;inset-inline-start:-12px;top:7px;bottom:7px;width:3px;border-radius:3px;background:#6F97FF}
+.nav-item.room .ic{color:color-mix(in srgb,var(--rc) 70%,#fff)}
+.nav-ext{margin-inline-start:auto;width:14px!important;height:14px!important;opacity:.45}
+.sb-user{border-top:1px solid rgba(255,255,255,.07);padding:14px 14px 14px 10px;display:flex;align-items:center;gap:10px}
+.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--ink-3);color:#fff;font-weight:600;font-size:13.5px;flex:none}
+.avatar.sm{width:28px;height:28px;font-size:12px;background:var(--primary-50);color:#1D47B8}
+.who{flex:1;min-width:0}
+.who strong{display:block;color:#fff;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who span{font-size:12px;color:#8C9AB8}
+.sb-user .icon-btn{color:#8C9AB8}
+.sb-user .icon-btn:hover{background:rgba(255,255,255,.07);color:#fff}
+.scrim{display:none}
 
-        .hidden { display: none !important; }
-    </style>
+.main{margin-inline-start:var(--sb-w);min-height:100vh;padding:0 32px 56px}
+.topbar{display:flex;align-items:center;gap:14px;padding:22px 0 18px}
+.tb-title{flex:1;min-width:0}
+.tb-title h1{font-size:23px;font-weight:600;margin:0;line-height:1.25;letter-spacing:-.01em}
+.tb-title p{margin:3px 0 0;color:var(--text-3);font-size:13.5px}
+.tb-meta{display:flex;align-items:center;gap:10px;color:var(--text-2);font-size:13.5px}
+.tb-clock{font-variant-numeric:tabular-nums;font-weight:600;color:var(--text);background:#fff;border:1px solid var(--border);border-radius:8px;padding:3px 10px}
+.menu-btn{display:none}
+.demo-banner{margin-bottom:18px;padding:10px 14px;border-radius:var(--r-md);background:var(--amber-50);border:1px solid #F1DDAE;color:#6E4806;font-size:13.5px}
+.page{display:none}
+.page.active{display:block}
 
-    <script type="module">
-      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-      import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);min-width:0}
+.card-head{display:flex;align-items:center;gap:10px;padding:16px 20px 0;flex-wrap:wrap}
+.card-head h2{font-size:16px;font-weight:600;margin:0;display:flex;align-items:center;gap:8px}
+.card-head h2 .ic{color:var(--text-3)}
+.card-body{padding:14px 20px 20px}
+.empty{color:var(--text-3);font-size:14px;margin:4px 0}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--border)}
+.search{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;border:1px solid var(--border-2);border-radius:var(--r-sm);background:#fff;min-width:240px}
+.search .ic{color:var(--text-3);width:16px;height:16px}
+.search input{border:0;outline:0;box-shadow:none;height:100%;flex:1;min-width:0;background:transparent;padding:0}
+.search:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-100)}
 
-      const firebaseConfig = {
-        apiKey: "AIzaSyDXrJFO5U_A3FrlIi-7p2jxn66Wp1LaafU",
-        authDomain: "shelanu-portal.firebaseapp.com",
-        projectId: "shelanu-portal",
-        storageBucket: "shelanu-portal.firebasestorage.app",
-        messagingSenderId: "1061286958331",
-        appId: "1:1061286958331:web:3a998abd54e03ad9588c5e"
-      };
+/* ---------- hero ---------- */
+.hero{position:relative;background:var(--ink);color:#fff;border-radius:var(--r-xl);padding:28px 32px 24px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 190px;grid-template-areas:"head logo" "tl logo" "facts logo";column-gap:40px;margin-bottom:20px}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:32px 32px;background-position:-1px -1px}
+.hero::after{content:"";position:absolute;width:520px;height:520px;inset-inline-end:-160px;top:-220px;background:radial-gradient(circle,rgba(47,107,255,.30),rgba(47,107,255,0) 65%);pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.hero-head{grid-area:head}
+.hero-greet{font-size:31px;font-weight:600;margin:0;letter-spacing:-.015em;line-height:1.2}
+.hero-date{margin:8px 0 0;color:#A9B9DB;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.hero-date b{color:#fff;font-weight:500}
+.hero-logo{grid-area:logo;align-self:center;justify-self:end;width:190px;border-radius:16px;border:6px solid #fff;transform:rotate(2.5deg);box-shadow:0 20px 44px -16px rgba(0,0,0,.7);background:#D8EFE4}
+.hero-tl{grid-area:tl;margin-top:26px}
+.tl-status{font-size:14px;color:#DCE5F7;margin-bottom:10px;min-height:22px}
+.tl-status b{color:#fff;font-weight:600}
+.tl-track{position:relative;height:44px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid rgba(140,170,255,.18)}
+.tl-tick{position:absolute;top:0;bottom:0;width:1px;background:rgba(140,170,255,.14)}
+.tl-tick span{position:absolute;top:calc(100% + 6px);inset-inline-start:0;transform:translateX(50%);font-size:11.5px;color:#7D8FB6;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tl-block{position:absolute;top:7px;bottom:7px;border-radius:6px;background:rgba(77,128,255,.38);border:1px solid rgba(132,166,255,.65);min-width:8px}
+.tl-block.mine{background:rgba(46,190,128,.5);border-color:#5BDDA4}
+.tl-block.past{opacity:.4}
+.tl-now{position:absolute;top:-7px;bottom:-7px;width:2px;margin-inline-start:-1px;background:#FF7A7A;border-radius:2px;box-shadow:0 0 0 3px rgba(255,122,122,.18)}
+.tl-now::before{content:"";position:absolute;top:-4px;inset-inline-start:-3px;width:8px;height:8px;border-radius:50%;background:#FF7A7A;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,122,122,.55)}50%{box-shadow:0 0 0 6px rgba(255,122,122,0)}}
+.tl-legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:30px;font-size:12.5px;color:#A9B9DB}
+.tl-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:rgba(77,128,255,.6);border:1px solid #84A6FF}
+.tl-legend i.m{background:rgba(46,190,128,.6);border-color:#5BDDA4}
+.tl-legend i.n{width:2px;border:0;background:#FF7A7A}
+.tl-empty{color:#C6D2EC;margin:6px 0 0;font-size:15px}
+.hero-facts{grid-area:facts;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:20px;border-top:1px solid rgba(140,170,255,.18);padding-top:16px}
+.fact{padding-inline-end:18px;min-width:0}
+.fact+.fact{border-inline-start:1px solid rgba(140,170,255,.18);padding-inline-start:18px}
+.fact small{display:block;color:#7D8FB6;font-size:12.5px;margin-bottom:3px}
+.fact div{font-size:14.5px;color:#fff;line-height:1.45}
+.fact div span{color:#A9B9DB}
 
-      const app = initializeApp(firebaseConfig);
-      window.db = getFirestore(app);
-      window.setDoc = setDoc;
-      window.doc = doc;
-      window.onSnapshot = onSnapshot;
-    </script>
+/* ---------- home ---------- */
+.home-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start}
+.stack{display:grid;gap:20px;min-width:0}
+.home-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;margin-top:20px;align-items:start}
+
+.seg{display:inline-flex;background:var(--sunken);border:1px solid var(--border);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:4px 12px;border-radius:7px;font-size:13px;color:var(--text-2);cursor:pointer}
+.seg button.on{background:#fff;color:var(--text);box-shadow:0 1px 2px rgba(14,26,51,.14);font-weight:500}
+.cal-nav{display:flex;align-items:center;gap:4px;margin-bottom:12px}
+.cal-title{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-inline:6px}
+.cal-month{font-size:19px;font-weight:600}
+.cal-heb{color:var(--text-3);font-size:13.5px}
+.cal-nav .btn{margin-inline-start:auto}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;background:var(--border);gap:1px}
+.cal-dow{font-size:12.5px;color:var(--text-3);text-align:center;padding:6px 0;background:var(--sunken);font-weight:500}
+.cal-day{min-height:88px;padding:6px 7px 7px;background:#fff;border:0;cursor:pointer;text-align:start;display:flex;flex-direction:column;gap:3px;min-width:0;font:inherit;color:inherit}
+.cal-day:hover{background:#F9FAFC}
+.cal-day .dn{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:500;font-variant-numeric:tabular-nums}
+.cal-day .dn b{font-weight:500;min-width:22px;height:22px;display:inline-grid;place-items:center;border-radius:6px}
+.cal-day .hd{font-size:11px;color:var(--text-3);font-weight:400}
+.cal-day.out{background:#FAFBFC;color:#A3ACBD}
+.cal-day.out .pill{opacity:.6}
+.cal-day.shabbat{background:#F7F8FB}
+.cal-day.today .dn b{background:var(--primary);color:#fff}
+.cal-day.sel{box-shadow:inset 0 0 0 2px var(--primary)}
+.pills{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pill{display:block;font-size:11.5px;line-height:1.35;padding:2px 6px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--primary-50);color:#1D47B8}
+.t-plenary{background:var(--green-50);color:#16704D}
+.t-task{background:var(--amber-50);color:#87580A}
+.t-holiday{background:var(--red-50);color:#A92835}
+.t-meeting{background:var(--violet-50);color:#5236C4}
+.more{font-size:11px;color:var(--text-3);padding-inline-start:2px}
+.day-panel{margin-top:14px;padding:14px 16px;border-radius:var(--r-md);background:var(--sunken);border:1px solid var(--border)}
+.dp-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.dp-head strong{font-size:15px;font-weight:600}
+.dp-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.dp-list li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-radius:var(--r-sm);padding:7px 10px;font-size:14px}
+.dp-list .tag{flex:none}
+.ev-form{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.ev-form input{flex:1;min-width:180px;height:36px;padding:0 10px;border:1px solid var(--border-2);border-radius:var(--r-sm);background:#fff}
+.ev-form select{height:36px;padding:0 8px;border:1px solid var(--border-2);border-radius:var(--r-sm);background:#fff}
+.ev-form .hint{flex-basis:100%;margin:2px 0 0}
+.board{display:block;width:100%;padding:0;border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;background:var(--sunken);cursor:zoom-in}
+.board img{display:block;width:100%;max-height:78vh;object-fit:contain}
+.board-empty{display:grid;place-items:center;text-align:center;gap:6px;padding:48px 20px;border:1.5px dashed var(--border-2);border-radius:var(--r-md);color:var(--text-3);background:var(--sunken)}
+.board-empty .ic{width:30px;height:30px;color:#A9B3C4}
+.board-empty strong{color:var(--text-2);font-weight:500}
+
+.ann{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ann li{padding:12px 14px;border-radius:var(--r-md);background:var(--sunken);border:1px solid var(--border);display:flex;gap:8px;align-items:flex-start}
+.ann li.urgent{background:var(--red-50);border-color:var(--red-100)}
+.ann .txt{white-space:pre-wrap;word-break:break-word;font-size:14.5px}
+.ann .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--text-3);margin-top:6px}
+.ann-form{margin-bottom:14px;padding:12px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--sunken)}
+.ann-form textarea{width:100%;min-height:80px;padding:10px 12px;border:1px solid var(--border-2);border-radius:var(--r-sm);resize:vertical;background:#fff}
+.ann-form .row{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+
+.duty-group+.duty-group{margin-top:14px}
+.duty-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.duty-head .ic{color:var(--text-3);width:16px;height:16px}
+.duty-list{list-style:none;margin:0;padding:0;border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden}
+.duty-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;font-size:14px}
+.duty-list li+li{border-top:1px solid var(--border)}
+.duty-list .loc{color:var(--text-2);min-width:0}
+.duty-list .who{font-weight:500;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.duty-list li.mine{background:var(--green-50)}
+.duty-list li.mine .who{color:var(--green)}
+.duty-group.past{opacity:.5}
+
+.bk-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.bk-list li{display:flex;align-items:center;gap:12px;padding:9px 10px 9px 6px;border:1px solid var(--border);border-radius:var(--r-md)}
+.bk-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--rc) 13%,#fff);color:var(--rc)}
+.bk-list strong{display:block;font-weight:500;font-size:14.5px}
+.bk-list .muted{font-size:13px}
+.rt-list{list-style:none;margin:0;padding:0}
+.rt-list li{display:grid;grid-template-columns:minmax(150px,1.2fr) auto 76px auto;align-items:center;gap:14px;padding:9px 0}
+.rt-list li+li{border-top:1px solid var(--border)}
+.rt-name{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:500;font-size:14.5px;min-width:0}
+.rt-name:hover{color:var(--primary)}
+.slots{display:flex;gap:4px}
+.slots span{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:11px;color:var(--text-3);background:var(--sunken);border:1px solid var(--border);font-variant-numeric:tabular-nums}
+.slots span.on{background:var(--rc);border-color:var(--rc);color:#fff}
+.free{font-size:13px;color:var(--text-2);white-space:nowrap}
+
+/* ---------- rooms ---------- */
+.room-head{display:flex;align-items:center;gap:14px;padding:18px 20px 14px;flex-wrap:wrap}
+.room-icon{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--rc) 13%,#fff);color:var(--rc);flex:none}
+.room-icon .ic{width:23px;height:23px}
+.room-head h2{margin:0;font-size:19px;font-weight:600}
+.room-head p{margin:2px 0 0;font-size:13.5px}
+.week-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 20px 16px}
+.week-label{font-weight:600;font-variant-numeric:tabular-nums;margin-inline:8px;font-size:15px}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--text-3);flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-inline-end:5px;vertical-align:-2px}
+.legend .l-mine{background:color-mix(in srgb,var(--rc) 22%,#fff);box-shadow:inset 0 0 0 1px var(--rc)}
+.legend .l-booked{background:color-mix(in srgb,var(--rc) 11%,#fff);border-inline-start:3px solid var(--rc)}
+.legend .l-free{border:1px dashed var(--border-2)}
+.tbl-wrap{overflow-x:auto}
+.sched{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;min-width:780px}
+.sched th{font-weight:400;font-size:12.5px;color:var(--text-3);padding:9px 6px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);text-align:center;background:var(--sunken);font-variant-numeric:tabular-nums}
+.sched th b{display:block;font-size:14px;color:var(--text);font-weight:600}
+.sched th.today{background:var(--primary-50);color:var(--primary)}
+.sched th.today b{color:var(--primary)}
+.sched th.hour-h{width:64px}
+.sched td{border-bottom:1px solid var(--border);border-inline-start:1px solid var(--border);padding:5px;height:66px;vertical-align:top}
+.sched tr:last-child td{border-bottom:0}
+.sched td.hour{text-align:center;vertical-align:middle;font-weight:600;color:var(--text-2);border-inline-start:0;background:var(--sunken);font-variant-numeric:tabular-nums;font-size:15px}
+.sched td.hour small{display:block;font-weight:400;font-size:11px;color:var(--text-3)}
+.sched td.today{background:#FBFCFF}
+.slot-free{width:100%;height:100%;min-height:54px;border:1px dashed transparent;border-radius:8px;background:none;color:#B3BCCB;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;font-size:12.5px;padding:0}
+.slot-free .ic{width:15px;height:15px}
+.slot-free span{display:none}
+.slot-free:hover,.slot-free:focus-visible{border-color:var(--rc);color:var(--rc);background:color-mix(in srgb,var(--rc) 6%,#fff)}
+.slot-free:hover span,.slot-free:focus-visible span{display:inline}
+.slot-past{height:100%;min-height:54px;border-radius:8px;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(14,26,51,.035) 6px 12px)}
+.slot-booked{position:relative;height:100%;min-height:54px;border-radius:8px;padding:6px 9px;background:color-mix(in srgb,var(--rc) 11%,#fff);border-inline-start:3px solid var(--rc);font-size:12.5px;line-height:1.35;color:var(--text-2);overflow:hidden}
+.slot-booked strong{display:block;font-size:14px;color:var(--text);font-weight:600}
+.slot-booked.mine{background:color-mix(in srgb,var(--rc) 21%,#fff);box-shadow:inset 0 0 0 1px var(--rc)}
+.slot-booked.past{opacity:.6}
+.slot-booked .x{position:absolute;top:4px;inset-inline-end:4px;width:24px;height:24px;border-radius:6px;border:0;background:rgba(255,255,255,.75);color:var(--text-2);display:grid;place-items:center;cursor:pointer;padding:0}
+.slot-booked .x:hover{background:#fff;color:var(--red)}
+.slot-booked .x .ic{width:14px;height:14px}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:start;font-weight:500;color:var(--text-3);font-size:12.5px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--sunken);white-space:nowrap}
+.tbl td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl td input{width:100%;min-width:70px;height:34px;padding:0 8px;border:1px solid var(--border-2);border-radius:7px;background:#fff;font-size:13.5px}
+.tbl td.date{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbl td.date .dow{display:block;font-weight:400;font-size:12px;color:var(--text-3)}
+.tbl tr.past td{color:var(--text-3)}
+.tbl tr.past td.date{font-weight:500}
+.tbl tr.next td{background:var(--green-50)}
+.tbl .actions{text-align:end;white-space:nowrap}
+.roster{min-width:900px}
+.roster td{border-inline-start:1px solid var(--border)}
+.roster td:first-child{border-inline-start:0}
+.roster td.time{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:top;background:var(--sunken);width:110px}
+.roster td.loc{font-weight:500;color:var(--text-2)}
+.roster tr.grp-start td{border-top:2px solid var(--border-2)}
+.roster tbody tr:first-child td{border-top:0}
+.roster th.today,.roster td.today{background:#F5F8FF}
+.roster th.today{color:var(--primary)}
+.roster td.mine{color:var(--green);font-weight:600;background:var(--green-50)}
+.roster td.hit{background:#FFF3BF!important;color:var(--text)}
+.found{font-size:13px;color:var(--text-2)}
+.u-name{display:flex;align-items:center;gap:10px}
+
+/* ---------- users ---------- */
+.users-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.bulk-log{margin-top:12px;font-size:13px;display:grid;gap:4px}
+.bulk-log .ok{color:var(--green)}
+.bulk-log .bad{color:var(--red)}
+pre.creds{white-space:pre-wrap;background:var(--sunken);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px 14px;font:inherit;font-size:14px;margin:0;max-height:50vh;overflow:auto}
+
+/* ---------- modal & toast ---------- */
+.modal{position:fixed;inset:0;z-index:100;background:rgba(14,26,51,.55);display:grid;place-items:center;padding:16px;animation:fade .15s ease-out}
+.modal-card{background:#fff;border-radius:var(--r-lg);width:100%;max-width:480px;max-height:calc(100vh - 32px);overflow:auto;box-shadow:var(--shadow-pop);animation:pop .18s ease-out}
+.modal-card.wide{max-width:1000px}
+.m-head{display:flex;align-items:center;gap:10px;padding:18px 20px 6px}
+.m-head h3{flex:1;margin:0;font-size:17px;font-weight:600}
+.m-body{padding:8px 20px 4px}
+.m-body p{margin:0 0 12px}
+.m-foot{display:flex;gap:8px;padding:12px 20px 20px;flex-wrap:wrap}
+.m-img{display:block;width:100%;border-radius:var(--r-sm)}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{transform:translateY(8px) scale(.985);opacity:0}}
+.toasts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:200;display:grid;gap:8px;width:min(92vw,440px);pointer-events:none}
+.toast{background:var(--ink);color:#fff;padding:11px 16px;border-radius:11px;box-shadow:var(--shadow-pop);font-size:14px;display:flex;gap:10px;align-items:center;animation:pop .2s ease-out}
+.toast .ic{color:#5BDDA4}
+.toast.err{background:#9E2430}
+.toast.err .ic{color:#fff}
+
+/* ---------- responsive ---------- */
+@media (max-width:1240px){
+  .home-grid,.home-row{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:980px){
+  .users-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:900px){
+  .sidebar{transform:translateX(105%);transition:transform .22s ease;box-shadow:var(--shadow-pop)}
+  body.nav-open .sidebar{transform:none}
+  .scrim{position:fixed;inset:0;background:rgba(14,26,51,.45);z-index:35}
+  body.nav-open .scrim{display:block}
+  .main{margin-inline-start:0;padding:0 14px 40px}
+  .menu-btn{display:inline-grid;border-color:var(--border);background:#fff}
+  .topbar{padding:14px 0 14px}
+  .tb-title h1{font-size:19px}
+  .tb-date{display:none}
+  .hero{grid-template-columns:minmax(0,1fr) 78px;grid-template-areas:"head logo" "tl tl" "facts facts";column-gap:14px;padding:20px 18px 18px}
+  .hero-logo{width:78px;border-width:4px;border-radius:12px;align-self:start}
+  .hero-greet{font-size:24px}
+  .hero-facts{grid-template-columns:minmax(0,1fr)}
+  .fact+.fact{border-inline-start:0;padding-inline-start:0;border-top:1px solid rgba(140,170,255,.18);margin-top:10px;padding-top:10px}
+  .rt-list li{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name btn" "slots free";row-gap:8px}
+  .rt-name{grid-area:name} .rt-list .btn{grid-area:btn} .slots{grid-area:slots} .rt-list .free{grid-area:free;text-align:end}
+  .search{min-width:0;flex:1}
+}
+@media (max-width:640px){
+  .form-row{grid-template-columns:1fr;gap:0}
+  .card-head{padding:14px 14px 0}
+  .card-body{padding:12px 14px 16px}
+  .cal-day{min-height:56px;padding:4px 4px 5px}
+  .cal-day .hd{display:none}
+  .pills{flex-direction:row;flex-wrap:wrap;gap:3px}
+  .pill{width:7px;height:7px;padding:0;border-radius:50%;font-size:0}
+  .pill{background:var(--primary)} .pill.t-plenary{background:var(--green)} .pill.t-task{background:#D99A1E} .pill.t-holiday{background:var(--red)} .pill.t-meeting{background:var(--violet)}
+  .more{display:none}
+  .room-head .btn{width:100%}
+  .week-bar{padding:0 14px 14px}
+  .tl-tick:nth-child(even) span{display:none}
+  .sched{min-width:600px}
+  .sched th.hour-h{width:46px}
+  .sched td{height:60px;padding:3px}
+  .sched td.hour small{display:none}
+  .slot-booked{padding:5px 6px;font-size:12px}
+  .slot-booked strong{font-size:13px}
+  .slot-booked .x{width:22px;height:22px;top:2px;inset-inline-end:2px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+@media print{
+  .sidebar,.topbar,.toolbar,.demo-banner,.scrim,.toasts,.week-bar .btn,.room-head .btn,.slot-free,.x{display:none!important}
+  .main{margin:0;padding:0}
+  body{background:#fff}
+  .card{border:0}
+  .tbl-wrap{overflow:visible}
+}
+</style>
 </head>
-<body>
+<body class="booting">
 
-    <img src="illustration_and_text.png" alt="איור בית ספר" class="header-img">
+<!-- ===== כניסה ===== -->
+<div id="login-view" class="login">
+  <div class="login-bg" aria-hidden="true"></div>
+  <div class="login-glow" aria-hidden="true"></div>
+  <div class="login-panel">
+    <img class="login-logo" src="illustration_and_text.png" alt="בית הספר הממלכתי שלנו, תל מונד">
+    <h1>פורטל הצוות</h1>
+    <p class="login-sub">בית הספר הממלכתי "שלנו", תל מונד</p>
+    <div class="boot" aria-live="polite"><div class="spinner" role="status" aria-label="טוען"></div></div>
+    <form id="login-form" novalidate>
+      <label class="field"><span>שם משתמש</span><input id="lg-user" name="username" autocomplete="username" dir="ltr" autocapitalize="none" spellcheck="false" required></label>
+      <label class="field"><span>סיסמה</span><input id="lg-pass" name="password" type="password" autocomplete="current-password" dir="ltr" required></label>
+      <button class="btn btn-primary btn-block" id="lg-btn" type="submit" style="height:44px;font-size:15px">כניסה</button>
+      <p class="form-error" id="lg-error" role="alert" hidden></p>
+    </form>
+    <p class="login-help">שכחתם את הסיסמה? צוות ההנהלה יכול לאפס אותה.</p>
+    <div class="demo-note" id="demo-note" hidden></div>
+  </div>
+</div>
 
-    <div class="app-container">
-        <!-- מסך התחברות נקי ומאובטח -->
-        <div id="view-login" class="login-wrapper">
-            <div class="card login-card">
-                <h2 class="title" style="justify-content: center; border: none;">כניסה לפורטל</h2>
-                <div class="input-group">
-                    <label>שם משתמש</label>
-                    <input type="text" id="user" autocomplete="off">
-                </div>
-                <div class="input-group">
-                    <label>סיסמה</label>
-                    <input type="password" id="pass">
-                </div>
-                <button onclick="login()" class="btn btn-main">היכנסו</button>
-                <p id="errorMsg" class="error-msg">פרטים שגויים, נסו שוב</p>
-            </div>
+<!-- ===== המערכת ===== -->
+<div id="app" hidden>
+  <aside class="sidebar" id="sidebar" aria-label="תפריט ראשי">
+    <a class="sb-brand" href="#/home">
+      <img src="illustration_and_text.png" alt="">
+      <div><strong>שלנו</strong><span>פורטל הצוות החינוכי</span></div>
+    </a>
+    <nav class="sb-nav" id="nav"></nav>
+    <div class="sb-user" id="sb-user"></div>
+  </aside>
+  <div class="scrim" data-act="close-nav"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" data-act="open-nav" aria-label="פתיחת התפריט"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div class="tb-title"><h1 id="page-title"></h1><p id="page-sub"></p></div>
+      <div class="tb-meta"><span class="tb-date" id="tb-date"></span><span class="tb-clock" id="tb-clock"></span></div>
+    </header>
+    <div class="demo-banner" id="demo-banner" hidden></div>
+
+    <section class="page" id="page-home">
+      <div class="hero" id="hero"></div>
+      <div class="home-grid">
+        <div class="card" id="cal-card"></div>
+        <div class="stack">
+          <div class="card" id="ann-card"></div>
+          <div class="card" id="duty-card"></div>
         </div>
+      </div>
+      <div class="home-row">
+        <div class="card" id="mybk-card"></div>
+        <div class="card" id="rooms-card"></div>
+      </div>
+    </section>
+    <section class="page" id="page-roster"></section>
+    <section class="page" id="page-room"></section>
+    <section class="page" id="page-tasks"></section>
+    <section class="page" id="page-plenary"></section>
+    <section class="page" id="page-users"></section>
+  </main>
+</div>
 
-        <!-- המערכת הפנימית -->
-        <div id="main-app" class="hidden">
-            
-            <div class="nav-bar">
-                <div class="welcome-text">
-                    <span id="welcomeText">ברוכה הבאה!</span>
-                    <button onclick="logout()" class="btn btn-logout">התנתק</button>
-                </div>
-                <div class="nav-item active" onclick="switchTab('tab-dashboard', this)">לוח בקרה יומי</div>
-                <div class="nav-item" onclick="switchTab('tab-full-roster', this)">טבלת תורנויות מלאה</div>
-                <div class="nav-item" onclick="switchTab('tab-tasks', this)">לוקחים אחריות</div>
-                <div class="nav-item" onclick="switchTab('tab-plenary', this)">מליאות צוות</div>
-                <div class="nav-item" onclick="switchTab('tab-rooms', this)">שיבוץ חדרים בתאריכים</div>
-                <div class="nav-item" onclick="window.open('https://drive.google.com/drive/folders/1B8_ARbDUM21uumQtWgs_DzfrOW7i-maD', '_blank')">Drive צוות</div>
-                <div class="nav-item" onclick="window.open('https://padlet.com/ellakarmy/padlet-s0239l70oituneqlqym5', '_blank')">Padlet</div>
-            </div>
+<div class="modal" id="modal" hidden><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title"></div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<datalist id="classes-list"></datalist>
+<input type="file" id="cal-file" accept="image/*" hidden>
 
-            <!-- טאב 1: לוח בקרה יומי -->
-            <div id="tab-dashboard" class="tab-content">
-                
-                <div class="card monthly-calendar-container">
-                    <h2 class="title">
-                        לוח חודשי
-                        <button id="btnEditCalendar" class="btn btn-edit hidden" onclick="triggerCalendarUpload()">העלאת לוח חדש</button>
-                    </h2>
-                    <input type="file" id="calendarUploadInput" accept="image/*" class="hidden" onchange="handleCalendarUpload(event)">
-                    
-                    <div id="noCalendarPlaceholder" class="upload-overlay">
-                        לוח חודשי טרם הועלה.<br><br>צוות ההנהלה יכול ללחוץ על "העלאת לוח חדש" לבחירת קובץ.
-                    </div>
-                    
-                    <img id="calendarImage" class="hidden" alt="לוח חודש">
-                </div>
+<script type="module">
+/* =====================================================================
+   הגדרות
+   ===================================================================== */
+// הפרויקט החדש (בבעלות אלה)
+const firebaseConfig = {
+  apiKey: "AIzaSyBMYMHNDyDrJv9Lc-E0eM_z34xOOmxN1fc",
+  authDomain: "shelanu-staff.firebaseapp.com",
+  projectId: "shelanu-staff",
+  storageBucket: "shelanu-staff.firebasestorage.app",
+  messagingSenderId: "334660998372",
+  appId: "1:334660998372:web:2892b5429df1988726c8f1"
+};
+// הפרויקט של האתר הקודם: ממנו מועתקים הנתונים פעם אחת, בכניסה הראשונה של מישהי מההנהלה
+const OLD_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDXrJFO5U_A3FrlIi-7p2jxn66Wp1LaafU",
+  authDomain: "shelanu-portal.firebaseapp.com",
+  projectId: "shelanu-portal",
+  storageBucket: "shelanu-portal.firebasestorage.app",
+  messagingSenderId: "1061286958331",
+  appId: "1:1061286958331:web:3a998abd54e03ad9588c5e"
+};
+// שם משתמש הופך לכתובת כניסה פנימית (לא נשלח אליה דואר): ella -> ella@shelanu-portal.firebaseapp.com
+const EMAIL_DOMAIN = 'shelanu-portal.firebaseapp.com';
+const PORTAL_URL = 'https://ellakhorev.github.io/shelanu-portal/';
+// מנהלות המערכת: תמיד עם הרשאת עריכה (חייב להתאים לרשימה בכללי האבטחה של Firestore)
+const SUPER_ADMINS = {
+  ella:   { name: 'אלה חורב',  title: 'סגנית מנהלת' },
+  ayelet: { name: 'אילת קלעי', title: 'מנהלת בית הספר' },
+  yonit:  { name: 'יונית',     title: 'יועצת' },
+};
+const ROOMS = [
+  { id: 'computers',    name: 'חדר מחשבים',      icon: 'monitor', color: '#2F6BFF' },
+  { id: 'dynamicclass', name: 'דינאמיק קלאס',   icon: 'present', color: '#6A4FE0' },
+  { id: 'kitchen',      name: 'מטבח לימודי',     icon: 'kitchen', color: '#DB7410' },
+  { id: 'immersive',    name: 'כיתה אימרסיבית', icon: 'vr',      color: '#D13C77' },
+  { id: 'dynamiclick',  name: 'דינמיקליק',       icon: 'click',   color: '#0B9483' },
+];
+const LEGACY_ROOMS = { 'מטבח': 'kitchen', 'דינאמיקלאס': 'dynamicclass', 'דינאמיקליק': 'dynamiclick', 'כיתה אימרסיבית': 'immersive' };
+const HOURS = [1, 2, 3, 4, 5, 6];
+const SCHOOL_DAYS = [0, 1, 2, 3, 4, 5];
+const DRIVE_URL = 'https://drive.google.com/drive/folders/1B8_ARbDUM21uumQtWgs_DzfrOW7i-maD';
+const PADLET_URL = 'https://padlet.com/ellakarmy/padlet-s0239l70oituneqlqym5';
+const DEMO = new URLSearchParams(location.search).has('demo') || window.SHELANU_DEMO === true;
 
-                <div class="card">
-                    <h2 class="title">
-                        הודעות שוטפות מצוות הניהול
-                        <button id="btnEditAnnouncements" class="btn btn-edit hidden" onclick="toggleEditAnnouncements()">ערוך הודעות</button>
-                    </h2>
-                    <div id="announcementsDisplay" class="announcements-wrapper">
-                        <div style="text-align:center; color:#7f8c8d;">אין הודעות חדשות כרגע.</div>
-                    </div>
-                    <textarea id="announcementsInput" class="edit-textarea hidden" placeholder="הקלידי כאן את ההודעות. כל ירידת שורה (Enter) תייצר אוטומטית הודעה חדשה ונפרדת."></textarea>
-                </div>
+/* ---------- נתוני ברירת מחדל (מהאתר הקודם) ---------- */
+const DEFAULT_ROSTER = [
+  { time: '7:45-8:00', loc: 'מבואת א-ב + חצר', sun: 'יעל', mon: 'מעין', tue: 'ליטל', wed: 'רונאת', thu: 'ליטל', fri: 'מעין' },
+  { time: '7:45-8:00', loc: 'מבואת ג\'-ו\' + חצר אחורית', sun: 'אלמוג', mon: 'קרין', tue: 'קרין', wed: 'אלמוג', thu: 'אורלי', fri: 'גילה' },
+  { time: '7:45-8:00', loc: 'אמפיגן', sun: 'מור', mon: 'יעל', tue: 'רונאת', wed: 'מור', thu: 'דנה', fri: 'אלה' },
+  { time: '9:45-10:10', loc: 'מבואת א\'-ב\'', sun: 'רוני', mon: 'קארין מסוט', tue: 'יונית', wed: 'יסמין', thu: 'יערית', fri: 'ענת' },
+  { time: '9:45-10:10', loc: 'חצר א\'-ב\'', sun: 'מעין', mon: 'ליטל', tue: 'רחלי', wed: 'עדן', thu: 'דויד', fri: 'יעל' },
+  { time: '9:45-10:10', loc: 'מבואת ג\'-ד\'', sun: 'זיינה', mon: 'מיכל הורביץ', tue: 'אוהאר', wed: 'הילה', thu: 'קייסי', fri: 'ניבה' },
+  { time: '9:45-10:10', loc: 'מבואת ה-ו ואמפיגן תחתון', sun: 'קורל', mon: 'הדר', tue: 'דנה', wed: 'חלי', thu: 'שירה', fri: 'שירן' },
+  { time: '9:45-10:10', loc: 'אמפיגן עליון וספרייה', sun: 'עודי', mon: 'רונאת', tue: 'אלמוג', wed: 'גילה', thu: 'מור', fri: 'רלי' },
+  { time: '9:45-10:10', loc: 'חצר אחורית', sun: 'אלה', mon: 'מיכל שלומי', tue: 'אורפז', wed: 'טל', thu: 'ברכה', fri: 'קרין' },
+  { time: '11:45-12:00', loc: 'מבואת א\'-ב\'', sun: 'יסמין', mon: 'יסמין', tue: 'יונית', wed: 'ענת', thu: 'הילה', fri: '' },
+  { time: '11:45-12:00', loc: 'חצר א\'-ב\'', sun: 'ענת', mon: 'עודיי', tue: 'מיכל שלומי', wed: 'עודיי', thu: 'מיכל הורוביץ', fri: '' },
+  { time: '11:45-12:00', loc: 'מבואת ג\'-ד\'', sun: 'יערית', mon: 'אלה', tue: 'רלי', wed: 'אורפז', thu: 'זיינה', fri: '' },
+  { time: '11:45-12:00', loc: 'מבואת ה-ו\' ואמפיגן תחתון', sun: 'שירן', mon: 'שירה', tue: 'קורל', wed: 'נופר', thu: 'חלי', fri: '' },
+  { time: '11:45-12:00', loc: 'אמפיגן עליון וספרייה', sun: 'אזהאר', mon: 'שירן', tue: 'ברכה', wed: 'שירה', thu: 'גילה', fri: '' },
+  { time: '11:45-12:00', loc: 'חצר אחורית', sun: 'ברכה', mon: 'לבנת', tue: 'הדר', wed: 'רלי', thu: 'הדר', fri: '' }
+];
+const DEFAULT_PLENARY = [
+  { date: '1/9', topic: 'הרמת כוסית ראש השנה' }, { date: '8/9', topic: 'הדרכת גלים פרו + תקשוב(מיכל שלומי)' },
+  { date: '15/9', topic: 'נציג/ה הסתדרות המורים + נהלים ושגרות' }, { date: '6/10', topic: 'פעילות גיבוש לצוות' },
+  { date: '13/10', topic: 'השתלמות מפגש 1' }, { date: '20/10', topic: 'שכבת ב\' משתפת ומארחת' },
+  { date: '3/11', topic: 'שכבת ג\' משתפת ומארחת' }, { date: '10/11', topic: 'השתלמות מפגש 2' },
+  { date: '17/11', topic: 'ישיבות פדגוגיות, ימי הורים ותעודות' }, { date: '24/11', topic: 'השתלמות מפגש 3' },
+  { date: '1/12', topic: 'מליאה בחסות יונית ורונאת' }, { date: '15/12', topic: 'השתלמות מפגש 4' },
+  { date: '22/12', topic: 'שכבת ד\' משתפת ומארחת' }, { date: '29/12', topic: 'מפגש השתלמות 5' },
+  { date: '5/1', topic: 'שכבת ה משתפת ומארחת' }, { date: '12/1', topic: 'מפגש השתלמות 6' },
+  { date: '19/1', topic: 'מליאה בחסות יונית' }, { date: '26/1', topic: 'מפגש השתלמות 7' },
+  { date: '2/2', topic: 'שכבת ו\' משתפת ומארחת' }, { date: '9/2', topic: 'מוגנות ברשת - מיכל שלומי' },
+  { date: '16/2', topic: 'מפגש השתלמות 8' }, { date: '23/2', topic: 'מפגש השתלמות 9' },
+  { date: '2/3', topic: 'שכבת א\' משתפת ומארחת' }, { date: '9/3', topic: 'מפגש השתלמות 10' },
+  { date: '16/3', topic: 'מפגש רכזות מקצוע' }, { date: '30/3', topic: 'צוות חינוך מיוחד' },
+  { date: '6/4', topic: 'קומות- אתגרים והכלחות' }, { date: '4/5', topic: 'מפגש רכזות מקצוע' },
+  { date: '25/5', topic: 'צוות אנגלית' }, { date: '1/6', topic: 'תעודות' },
+  { date: '8/6', topic: 'צוות מדעים' }, { date: '15/6', topic: 'זמן כתיבת תעודות' },
+  { date: '29/6', topic: 'מליאת סיכום שנה' }
+];
+const DEFAULT_TASKS = [
+  { date: '4/9', team: 'מחנכות ב\'- מעין וליטל', event: 'טקס פתיחת שנה' }, { date: '', team: 'שכבת ב', event: 'טקס תורה' },
+  { date: '', team: 'שכבת ב', event: 'ב\' קפה- יום המשפחה' }, { date: '', team: 'שכבת ג', event: 'טקס חנוכה' },
+  { date: '', team: 'שכבת ד', event: 'יום הראשונים' }, { date: '', team: 'שכבת ה', event: 'סדר פסח' },
+  { date: '', team: 'שכבת ו', event: 'יום הזיכרון לחללי מערכות ישראל' }, { date: '', team: 'שכבת ו', event: 'בנות מצווה' },
+  { date: '', team: 'רויטל, יונית', event: 'יום המעשים הטובים' }, { date: '', team: '', event: 'פורים' },
+  { date: '', team: 'צוות חינוך גופני', event: 'שבוע ההליכה' }, { date: '24/1', team: 'צוות מדעים', event: 'שבוע ירוק ט"ו בשבט בשיתוף שבוע החלל' },
+  { date: '25/10', team: 'צוות מדעים', event: 'שבוע קרקס מדעי' }, { date: '27/12', team: 'שירה בשיתוף מורות שפה', event: 'שבוע השפה העברי' },
+  { date: '', team: 'שירה', event: 'שבוע הספר' }, { date: '3/12', team: 'גילה בשיתוף צוות מתמטיקה', event: 'חנומטיקה' }
+];
 
-                <div class="card">
-                    <h2 class="title">
-                        <span>תורנויות להיום (<span id="todayNameDisplay"></span>)</span>
-                    </h2>
-                    <ul id="dailyRosterList" class="daily-roster-list"></ul>
-                </div>
+/* =====================================================================
+   כלים
+   ===================================================================== */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const linkify = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+const clone = o => JSON.parse(JSON.stringify(o));
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseYmd = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const todayD = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+const startOfWeek = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - x.getDay()); return x; };
+const MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+const DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+const DOW_SHORT = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+const dm = d => `${d.getDate()}.${d.getMonth() + 1}`;
+const norm = s => String(s || '').replace(/["'׳״]/g, '').replace(/\s+/g, ' ').trim();
+const normUser = s => String(s || '').trim().toLowerCase();
+const emailFor = u => `${u}@${EMAIL_DOMAIN}`;
+const roomById = id => ROOMS.find(r => r.id === id);
+const minsNow = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
+// LRI/PDI: שומר על סדר משמאל לימין של טווחי שעות ותאריכים בתוך טקסט עברי
+const ltr = t => `\u2066${t}\u2069`;
+const fmtRange = t => ltr(String(t || '').replace(/\s*[-–]\s*/, '–'));
+const initials = name => String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('');
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+function genPass() { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(100000 + (a[0] % 900000)); }
 
-            </div>
+function dayLabel(d) {
+  const diff = Math.round((d - todayD()) / 864e5);
+  if (diff === 0) return 'היום';
+  if (diff === 1) return 'מחר';
+  return `יום ${DAY_NAMES[d.getDay()]} ${dm(d)}`;
+}
+function relTime(ts) {
+  if (!ts) return '';
+  const d = new Date(typeof ts === 'number' ? ts : (ts.seconds ? ts.seconds * 1000 : ts));
+  const day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const diff = Math.round((todayD() - day) / 864e5);
+  if (diff === 0) return `היום, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  if (diff === 1) return 'אתמול';
+  return `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
+}
 
-            <!-- טאב 2: תורנויות מלא -->
-            <div id="tab-full-roster" class="card tab-content hidden">
-                <h2 class="title">
-                    מערכת תורנות מורות.ים תשפ"ז
-                    <button id="btnEditFullRoster" class="btn btn-edit hidden" onclick="toggleEditFullRoster()">ערוך טבלה</button>
-                </h2>
-                <div class="table-wrapper">
-                    <table class="table" id="fullRosterTable">
-                        <thead>
-                            <tr>
-                                <th>שעה</th>
-                                <th>מקום</th>
-                                <th>יום ראשון</th>
-                                <th>יום שני</th>
-                                <th>יום שלישי</th>
-                                <th>יום רביעי</th>
-                                <th>יום חמישי</th>
-                                <th>יום שישי</th>
-                            </tr>
-                        </thead>
-                        <tbody id="fullRosterBody"></tbody>
-                    </table>
-                </div>
-            </div>
+/* ---------- תאריך עברי ---------- */
+function gematria(n) {
+  const ones = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'];
+  const tens = ['', 'י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ'];
+  const hundreds = ['', 'ק', 'ר', 'ש', 'ת', 'תק', 'תר', 'תש', 'תת', 'תתק'];
+  let s = hundreds[Math.floor(n / 100)] || '';
+  const r = n % 100;
+  if (r === 15) s += 'טו'; else if (r === 16) s += 'טז'; else s += tens[Math.floor(r / 10)] + ones[r % 10];
+  return s.length === 1 ? s + '׳' : s.slice(0, -1) + '״' + s.slice(-1);
+}
+let hebFmt = null;
+try { hebFmt = new Intl.DateTimeFormat('he-u-ca-hebrew', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { /* לא נתמך */ }
+function hebParts(d) {
+  if (!hebFmt) return null;
+  const p = {};
+  for (const x of hebFmt.formatToParts(d)) p[x.type] = x.value;
+  const dn = parseInt(p.day, 10), yn = parseInt(p.year, 10);
+  return {
+    day: isNaN(dn) ? p.day : gematria(dn),
+    month: String(p.month || '').replace(/^ב/, ''),
+    year: isNaN(yn) ? p.year : gematria(yn % 1000),
+  };
+}
+function hebrewDate(d, withYear = true) { const p = hebParts(d); return p ? `${p.day} ב${p.month}${withYear ? ' ' + p.year : ''}` : ''; }
+function hebDay(d) { const p = hebParts(d); return p ? p.day : ''; }
+function schoolYearStart() { const t = todayD(); return t.getMonth() >= 7 ? t.getFullYear() : t.getFullYear() - 1; }
+function schoolYearHeb() { const p = hebParts(new Date(schoolYearStart(), 9, 20)); return p ? p.year : ''; }
+// "1/12" -> תאריך בשנת הלימודים הנוכחית (ספטמבר עד אוגוסט)
+function parseDM(s) {
+  const m = String(s || '').trim().match(/^(\d{1,2})\s*[\/.]\s*(\d{1,2})(?:\s*[\/.]\s*(\d{2,4}))?/);
+  if (!m) return null;
+  const day = +m[1], mon = +m[2];
+  if (mon < 1 || mon > 12 || day < 1 || day > 31) return null;
+  let y;
+  if (m[3]) { y = +m[3]; if (y < 100) y += 2000; } else { const sy = schoolYearStart(); y = mon >= 8 ? sy : sy + 1; }
+  return new Date(y, mon - 1, day);
+}
+function parseRange(t) {
+  const m = String(t || '').match(/(\d{1,2}):(\d{2})\s*[-–־]\s*(\d{1,2}):(\d{2})/);
+  return m ? [+m[1] * 60 + +m[2], +m[3] * 60 + +m[4]] : null;
+}
 
-            <!-- טאב 3: לוקחים אחריות -->
-            <div id="tab-tasks" class="card tab-content hidden">
-                <h2 class="title">
-                    לוקחים אחריות ב"שלנו"
-                    <button id="btnEditTasks" class="btn btn-edit hidden" onclick="toggleEditTasks()">ערוך טבלה</button>
-                </h2>
-                <div class="table-wrapper">
-                    <table class="table" id="tasksTable">
-                        <thead>
-                            <tr>
-                                <th>תאריך</th>
-                                <th>צוות אחראי</th>
-                                <th>נושאים ואירועים</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tasksBody"></tbody>
-                    </table>
-                </div>
-            </div>
+/* ---------- אייקונים ---------- */
+const ICONS = {
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+  shield: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>',
+  monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  present: '<path d="M3 4h18"/><path d="M4.5 4v10a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V4"/><path d="m8 20 4-5 4 5"/><path d="m8.5 11 2.5-2.5 2 2 2.5-3"/>',
+  kitchen: '<path d="M6 3v6a3 3 0 0 0 6 0V3"/><path d="M9 3v18"/><path d="M18 21V3c-1.8 1.2-3 3.6-3 7v4h3"/>',
+  vr: '<path d="M4 8h16a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 20 16h-4.2l-2-2.2a2.4 2.4 0 0 0-3.6 0L8.2 16H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 8z"/><circle cx="7.5" cy="11.8" r="1.4"/><circle cx="16.5" cy="11.8" r="1.4"/>',
+  click: '<path d="m9 9 11 4.2-4.6 1.6-1.6 4.6z"/><path d="M5.2 3.5 6 6M3.5 5.2 6 6M10.5 3.5 9.8 6M3.5 10.5 6 9.8"/>',
+  flag: '<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.8 3 2.6 3.5 5.2"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  board: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14.5 8.5l2 2"/>',
+  logout: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h10"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  chevR: '<path d="m9 6 6 6-6 6"/>',
+  chevL: '<path d="m15 6-6 6 6 6"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  megaphone: '<path d="M3 10.5v3a1 1 0 0 0 1 1h3l7 4.5v-14L7 9.5H4a1 1 0 0 0-1 1z"/><path d="M18 9a4.2 4.2 0 0 1 0 6"/>',
+  printer: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  external: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+  refresh: '<path d="M20 11a8 8 0 0 0-14.5-4.5M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4.5M20 20v-4h-4"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+};
+const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 
-            <!-- טאב 4: מליאות צוות -->
-            <div id="tab-plenary" class="card tab-content hidden">
-                <h2 class="title">
-                    מליאות צוות - תשפ"ז
-                    <button id="btnEditPlenary" class="btn btn-edit hidden" onclick="toggleEditPlenary()">ערוך טבלה</button>
-                </h2>
-                <div class="table-wrapper">
-                    <table class="table" id="plenaryTable">
-                        <thead>
-                            <tr>
-                                <th style="width: 150px;">תאריך</th>
-                                <th>נושא המליאה</th>
-                            </tr>
-                        </thead>
-                        <tbody id="plenaryBody"></tbody>
-                    </table>
-                </div>
-            </div>
+/* ---------- הודעות קופצות וחלונות ---------- */
+function toast(msg, type = 'ok') {
+  const el = document.createElement('div');
+  el.className = 'toast' + (type === 'err' ? ' err' : '');
+  el.innerHTML = `${icon(type === 'err' ? 'x' : 'check')}<span>${esc(msg)}</span>`;
+  $('#toasts').appendChild(el);
+  setTimeout(() => el.remove(), type === 'err' ? 6000 : 3800);
+}
+let modalResolve = null, lastFocus = null;
+function openModal(html, { wide = false } = {}) {
+  const m = $('#modal'), c = $('.modal-card', m);
+  c.className = 'modal-card' + (wide ? ' wide' : '');
+  c.innerHTML = html;
+  lastFocus = document.activeElement;
+  m.hidden = false;
+  setTimeout(() => (c.querySelector('[autofocus]') || c.querySelector('input:not([type=hidden]),select,textarea') || c.querySelector('.m-foot button'))?.focus(), 30);
+}
+function closeModal(result = false) {
+  const m = $('#modal');
+  if (m.hidden) return;
+  m.hidden = true;
+  $('.modal-card', m).innerHTML = '';
+  if (modalResolve) { const r = modalResolve; modalResolve = null; r(result); }
+  lastFocus?.focus?.();
+}
+function confirmDialog({ title, text, ok = 'אישור', cancel = 'סגירה', danger = false }) {
+  return new Promise(resolve => {
+    openModal(`<div class="m-head"><h3 id="modal-title">${esc(title)}</h3></div>
+      <div class="m-body"><p>${esc(text)}</p></div>
+      <div class="m-foot"><button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" data-act="modal-ok">${esc(ok)}</button><button class="btn btn-secondary" data-act="modal-close">${esc(cancel)}</button></div>`);
+    modalResolve = resolve;
+  });
+}
+const mHead = title => `<div class="m-head"><h3 id="modal-title">${title}</h3><button class="icon-btn" type="button" data-act="modal-close" aria-label="סגירה">${icon('x')}</button></div>`;
+function setBusy(btn, busy, label) {
+  if (!btn) return;
+  if (busy) { btn.dataset.label = btn.innerHTML; btn.disabled = true; btn.textContent = label || 'רגע…'; }
+  else { btn.disabled = false; if (btn.dataset.label) btn.innerHTML = btn.dataset.label; }
+}
+function errText(e) {
+  const c = e?.code || '';
+  if (c === 'permission-denied') return 'אין לך הרשאה לפעולה הזו.';
+  if (c === 'unavailable' || c.includes('network')) return 'אין חיבור לשרת. בדקו את החיבור לאינטרנט ונסו שוב.';
+  if (c === 'auth/weak-password') return 'הסיסמה קצרה מדי. צריך לפחות 6 תווים.';
+  if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-email', 'auth/invalid-login-credentials', 'auth/missing-password'].includes(c)) return 'שם המשתמש או הסיסמה שגויים.';
+  if (c === 'auth/too-many-requests') return 'היו יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.';
+  if (c === 'auth/operation-not-allowed') return 'הכניסה עם סיסמה עוד לא הופעלה ב-Firebase (שלב 1 בהוראות).';
+  if (c === 'auth/requires-recent-login') return 'צריך לצאת ולהיכנס מחדש לפני החלפת הסיסמה.';
+  if (c === 'user-exists') return 'שם המשתמש הזה כבר קיים. בחרו שם משתמש אחר.';
+  return 'הפעולה לא הצליחה. נסו שוב בעוד רגע.';
+}
 
-            <!-- טאב 5: חדרים לפי תאריכים -->
-            <div id="tab-rooms" class="card tab-content hidden">
-                <h2 class="title" style="margin-bottom: 5px;">יומן שיבוץ מרחבי למידה</h2>
-                <p style="color: #7f8c8d; margin-bottom: 25px; text-align: center;">בחרי תאריך כדי לצפות בשיבוצים השמורים או לשריין חדר לעתיד.</p>
-                
-                <div class="date-picker-container">
-                    <button class="btn-date-nav" onclick="changeRoomDate(1)">&#8594;</button> <!-- חץ ימינה לתאריך הבא (בעברית זה הפוך) -->
-                    <input type="date" id="roomDateInput" onchange="onRoomDateChanged()">
-                    <button class="btn-date-nav" onclick="changeRoomDate(-1)">&#8592;</button> <!-- חץ שמאלה לתאריך הקודם -->
-                </div>
-                
-                <div id="currentRoomDateDisplay" class="current-date-display"></div>
+/* =====================================================================
+   שכבת נתונים: Firebase (אמיתי) או מצב תצוגה (דמו)
+   ===================================================================== */
+async function createFirebaseApi() {
+  const base = 'https://www.gstatic.com/firebasejs/10.8.1/';
+  const [{ initializeApp }, F, A] = await Promise.all([
+    import(base + 'firebase-app.js'), import(base + 'firebase-firestore.js'), import(base + 'firebase-auth.js'),
+  ]);
+  const app = initializeApp(firebaseConfig);
+  const db = F.getFirestore(app);
+  const auth = A.getAuth(app);
+  let sec = null; // מופע נפרד ליצירת משתמשים בלי לנתק את המנהלת
+  const secAuth = () => sec || (sec = A.initializeAuth(initializeApp(firebaseConfig, 'staff-admin'), { persistence: A.inMemoryPersistence }));
+  const P = n => F.doc(db, 'portal', n);
+  const rows = s => s.docs.map(d => ({ id: d.id, ...d.data() }));
+  const fail = code => Object.assign(new Error(code), { code });
+  const logErr = e => console.error('[Firestore]', e);
 
-                <div class="rooms-grid" id="roomsContainer"></div>
-            </div>
+  async function provision(user) {
+    const ref = F.doc(db, 'users', user.uid);
+    const s = await F.getDoc(ref);
+    if (s.exists()) return { uid: user.uid, ...s.data() };
+    const email = (user.email || '').toLowerCase();
+    const uname = email.split('@')[0];
+    const sa = SUPER_ADMINS[uname];
+    if (sa && email === emailFor(uname)) {
+      const p = { username: uname, displayName: sa.name, title: sa.title, role: 'admin', super: true, email };
+      await F.setDoc(ref, { ...p, createdAt: F.serverTimestamp() });
+      await F.setDoc(F.doc(db, 'logins', uname), { email, uid: user.uid }).catch(() => {});
+      return { uid: user.uid, ...p };
+    }
+    return null;
+  }
+  async function createAuthAccount(username, password) {
+    const a = secAuth();
+    for (let v = 1; v <= 30; v++) {
+      const email = v === 1 ? emailFor(username) : `${username}.v${v}@${EMAIL_DOMAIN}`;
+      try {
+        const cred = await A.createUserWithEmailAndPassword(a, email, password);
+        const id = cred.user.uid;
+        await A.signOut(a);
+        return { uid: id, email };
+      } catch (e) {
+        if (e.code === 'auth/email-already-in-use' || /EMAIL_EXISTS/.test(e.message || '')) continue;
+        throw e;
+      }
+    }
+    throw fail('too-many');
+  }
 
-        </div>
+  return {
+    onAuth(cb) {
+      A.onAuthStateChanged(auth, async user => {
+        if (!user) return cb(null);
+        try {
+          const p = await provision(user);
+          if (p) return cb(p);
+          await A.signOut(auth);
+          cb(null, 'החשבון הזה לא פעיל בפורטל. פנו לצוות ההנהלה.');
+        } catch (e) {
+          logErr(e);
+          await A.signOut(auth).catch(() => {});
+          cb(null, errText(e));
+        }
+      });
+    },
+    async login(username, password) {
+      const u = normUser(username);
+      let email = emailFor(u);
+      try { const m = await F.getDoc(F.doc(db, 'logins', u)); if (m.exists() && m.data().email) email = m.data().email; } catch (e) { /* ממשיכים עם ברירת המחדל */ }
+      await A.signInWithEmailAndPassword(auth, email, password);
+    },
+    logout: () => A.signOut(auth),
+    async changePassword(cur, next) {
+      const u = auth.currentUser;
+      await A.reauthenticateWithCredential(u, A.EmailAuthProvider.credential(u.email, cur));
+      await A.updatePassword(u, next);
+    },
+    watchProfile: (id, cb) => F.onSnapshot(F.doc(db, 'users', id), s => cb(s.exists() ? { uid: id, ...s.data() } : null), logErr),
+    watchDoc: (name, cb) => F.onSnapshot(P(name), s => cb(s.exists() ? s.data() : null), logErr),
+    saveDoc: (name, data) => F.setDoc(P(name), data),
+    watchBookings: (a, b, cb) => F.onSnapshot(F.query(F.collection(db, 'bookings'), F.where('date', '>=', a), F.where('date', '<=', b)), s => cb(rows(s)), logErr),
+    watchMyBookings: (username, cb) => F.onSnapshot(F.query(F.collection(db, 'bookings'), F.where('username', '==', username)), s => cb(rows(s)), logErr),
+    async book(b) {
+      const id = `${b.room}_${b.date}_${b.hour}`;
+      const ref = F.doc(db, 'bookings', id);
+      await F.runTransaction(db, async tx => {
+        const s = await tx.get(ref);
+        if (s.exists()) { const e = fail('taken'); e.by = s.data(); throw e; }
+        tx.set(ref, { ...b, createdAt: F.serverTimestamp() });
+      });
+      return id;
+    },
+    cancelBooking: id => F.deleteDoc(F.doc(db, 'bookings', id)),
+    watchUsers: cb => F.onSnapshot(F.collection(db, 'users'), s => cb(s.docs.map(d => ({ uid: d.id, ...d.data() }))), logErr),
+    async addUser({ displayName, username, password, role }) {
+      const u = normUser(username);
+      const ex = await F.getDoc(F.doc(db, 'logins', u));
+      if (ex.exists() || SUPER_ADMINS[u]) throw fail('user-exists');
+      const { uid: id, email } = await createAuthAccount(u, password);
+      const batch = F.writeBatch(db);
+      batch.set(F.doc(db, 'users', id), { username: u, displayName, role, email, createdAt: F.serverTimestamp() });
+      batch.set(F.doc(db, 'logins', u), { email, uid: id });
+      await batch.commit();
+      return id;
+    },
+    updateUser: (id, data) => F.updateDoc(F.doc(db, 'users', id), data),
+    async resetUserPassword(user, password) {
+      const { uid: id, email } = await createAuthAccount(user.username, password);
+      const old = await F.getDoc(F.doc(db, 'users', user.uid));
+      const data = old.exists() ? old.data() : { username: user.username, displayName: user.displayName, role: user.role || 'teacher' };
+      const batch = F.writeBatch(db);
+      batch.set(F.doc(db, 'users', id), { ...data, email, passwordResetAt: F.serverTimestamp() });
+      batch.delete(F.doc(db, 'users', user.uid));
+      batch.set(F.doc(db, 'logins', user.username), { email, uid: id });
+      await batch.commit();
+    },
+    async removeUser(user) {
+      const batch = F.writeBatch(db);
+      batch.delete(F.doc(db, 'users', user.uid));
+      batch.delete(F.doc(db, 'logins', user.username));
+      await batch.commit();
+    },
+    // העתקה חד-פעמית של הנתונים מהאתר הקודם (פרויקט shelanu-portal):
+    // הודעות, לוח חודשי, תורנויות, מליאות, לוקחים אחריות, ושיבוצים עתידיים
+    async migrateLegacy() {
+      const metaRef = P('meta');
+      const meta = await F.getDoc(metaRef);
+      if (meta.exists() && meta.data().importedFromOld) return 0;
+      const oldDb = F.getFirestore(initializeApp(OLD_FIREBASE_CONFIG, 'old-portal'));
+      const snap = await F.getDocs(F.collection(oldDb, 'portal'));
+      const today = ymd(todayD());
+      let n = 0;
+      for (const d of snap.docs) {
+        if (['announcements', 'calendar', 'rosterMatrix', 'tasks', 'plenary'].includes(d.id)) {
+          const ref = P(d.id);
+          if (!(await F.getDoc(ref)).exists()) { await F.setDoc(ref, d.data()); n++; }
+          continue;
+        }
+        if (!d.id.startsWith('rooms_')) continue;
+        const date = d.id.slice(6);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < today) continue;
+        for (const [key, val] of Object.entries(d.data())) {
+          if (!val || typeof val !== 'string') continue;
+          const i = key.lastIndexOf('_');
+          const room = LEGACY_ROOMS[key.slice(0, i)];
+          const hour = parseInt(key.slice(i + 1), 10);
+          if (!room || !hour || !HOURS.includes(hour)) continue;
+          const ref = F.doc(db, 'bookings', `${room}_${date}_${hour}`);
+          if ((await F.getDoc(ref)).exists()) continue;
+          await F.setDoc(ref, { room, date, hour, teacherName: val, className: '', createdBy: 'legacy', username: '', legacy: true, createdAt: F.serverTimestamp() });
+          n++;
+        }
+      }
+      await F.setDoc(metaRef, { importedFromOld: true, importedCount: n, importedAt: F.serverTimestamp() }, { merge: true });
+      return n;
+    },
+  };
+}
+
+function createDemoApi() {
+  const KEY = 'shelanu-portal-demo-v1';
+  let st = null;
+  try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { /* אין אחסון */ }
+  if (!st) st = demoSeed();
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* אין אחסון */ } };
+  const subs = new Set();
+  const emit = () => { persist(); subs.forEach(f => { try { f(); } catch (e) { console.error(e); } }); };
+  const watch = fn => { subs.add(fn); setTimeout(fn, 0); return () => subs.delete(fn); };
+  const fail = code => Object.assign(new Error(code), { code });
+  const later = () => new Promise(r => setTimeout(r, 160));
+  const prof = id => st.users[id] ? { uid: id, ...st.users[id] } : null;
+  const list = pred => Object.entries(st.bookings).filter(([, b]) => pred(b)).map(([id, b]) => ({ id, ...b }));
+  let authCb = null;
+  const fire = () => authCb && authCb(st.session ? prof(st.session) : null);
+  return {
+    onAuth(cb) { authCb = cb; setTimeout(fire, 250); },
+    async login(username, password) {
+      await later();
+      const rec = st.logins[normUser(username)];
+      if (!rec || st.passwords[rec.uid] !== password || !st.users[rec.uid]) throw fail('auth/invalid-credential');
+      st.session = rec.uid; persist(); fire();
+    },
+    async logout() { st.session = null; persist(); fire(); },
+    async changePassword(cur, next) { await later(); if (st.passwords[st.session] !== cur) throw fail('auth/wrong-password'); st.passwords[st.session] = next; persist(); },
+    watchProfile: (id, cb) => watch(() => cb(prof(id))),
+    watchDoc: (name, cb) => watch(() => cb(st.docs[name] ? clone(st.docs[name]) : null)),
+    async saveDoc(name, data) { await later(); st.docs[name] = clone(data); emit(); },
+    watchBookings: (a, b, cb) => watch(() => cb(list(x => x.date >= a && x.date <= b))),
+    watchMyBookings: (username, cb) => watch(() => cb(list(x => x.username === username))),
+    async book(b) {
+      await later();
+      const id = `${b.room}_${b.date}_${b.hour}`;
+      if (st.bookings[id]) { const e = fail('taken'); e.by = st.bookings[id]; throw e; }
+      st.bookings[id] = { ...b, createdAt: Date.now() }; emit(); return id;
+    },
+    async cancelBooking(id) { await later(); delete st.bookings[id]; emit(); },
+    watchUsers: cb => watch(() => cb(Object.entries(st.users).map(([id, u]) => ({ uid: id, ...u })))),
+    async addUser({ displayName, username, password, role }) {
+      await later();
+      const u = normUser(username);
+      if (st.logins[u]) throw fail('user-exists');
+      const id = 'u_' + uid();
+      st.users[id] = { username: u, displayName, role }; st.passwords[id] = password; st.logins[u] = { uid: id };
+      emit(); return id;
+    },
+    async updateUser(id, data) { await later(); Object.assign(st.users[id], data); emit(); },
+    async resetUserPassword(user, password) { await later(); st.passwords[user.uid] = password; persist(); },
+    async removeUser(user) { await later(); delete st.users[user.uid]; delete st.logins[user.username]; emit(); },
+    async migrateLegacy() { return 0; },
+  };
+}
+function demoSeed() {
+  const t = todayD();
+  const wk = startOfWeek(t.getDay() === 6 ? addDays(t, 1) : t);
+  const users = {
+    u_ella: { username: 'ella', displayName: 'אלה חורב', title: 'סגנית מנהלת', role: 'admin', super: true },
+    u_ayelet: { username: 'ayelet', displayName: 'אילת קלעי', title: 'מנהלת בית הספר', role: 'admin', super: true },
+    u_yonit: { username: 'yonit', displayName: 'יונית', title: 'יועצת', role: 'admin', super: true },
+    u_yael: { username: 'yael', displayName: 'יעל', role: 'teacher' },
+    u_maayan: { username: 'maayan', displayName: 'מעין', role: 'teacher' },
+    u_shira: { username: 'shira', displayName: 'שירה', role: 'teacher' },
+  };
+  const passwords = {}, logins = {};
+  for (const [id, u] of Object.entries(users)) { passwords[id] = '1234'; logins[u.username] = { uid: id }; }
+  const bookings = {};
+  const add = (room, dayIdx, hour, uidKey, cls) => {
+    const date = ymd(addDays(wk, dayIdx)); const u = users[uidKey];
+    bookings[`${room}_${date}_${hour}`] = { room, date, hour, teacherName: u.displayName, className: cls, createdBy: uidKey, username: u.username };
+  };
+  add('kitchen', 1, 2, 'u_yael', 'ג\'2'); add('kitchen', 3, 4, 'u_shira', 'ה\'1');
+  add('computers', 2, 3, 'u_maayan', 'ב\'1'); add('computers', 4, 1, 'u_yael', 'ג\'2'); add('computers', 0, 5, 'u_ella', 'ו\'3');
+  add('immersive', 3, 1, 'u_shira', 'ה\'3'); add('dynamicclass', 0, 4, 'u_ella', 'ו\'1'); add('dynamiclick', 4, 5, 'u_maayan', 'ב\'2');
+  const tday = t.getDay() === 6 ? 1 : t.getDay();
+  add('dynamicclass', tday, 2, 'u_yael', 'ג\'1'); add('immersive', tday, 5, 'u_maayan', 'ב\'1');
+  return {
+    session: null, users, passwords, logins, bookings,
+    docs: {
+      announcements: { items: [
+        { id: 'a1', text: 'ברוכים הבאים לפורטל הצוות החדש. כאן יופיעו הודעות ועדכונים מצוות הניהול.', urgent: false, date: Date.now() - 2 * 3600e3, by: 'אלה חורב' },
+        { id: 'a2', text: 'זו הודעה לדוגמה שסומנה כדחופה. הודעות דחופות מופיעות תמיד בראש הרשימה.', urgent: true, date: Date.now() - 26 * 3600e3, by: 'אילת קלעי' },
+      ] },
+      calendarEvents: { items: [
+        { id: 'e1', date: ymd(addDays(t, 3)), title: 'דוגמה: יום פעילות שכבתי', type: 'event' },
+        { id: 'e2', date: ymd(addDays(t, 8)), title: 'דוגמה: ישיבת צוות הנהלה', type: 'meeting' },
+      ] },
+    },
+  };
+}
+
+/* =====================================================================
+   מצב האפליקציה
+   ===================================================================== */
+let api = null;
+const S = {
+  me: null, isAdmin: false, data: {}, page: 'home', roomId: null,
+  week: null, weekKey: null, weekUnsub: null, weekBookings: [], dayBookings: [], myBookings: [], users: [],
+  cal: { month: null, sel: null, mode: 'grid' }, editing: {}, drafts: {}, rosterQuery: '', annForm: false, unsubs: [], credsText: '',
+};
+const TBL = {
+  roster: { doc: 'rosterMatrix', defaults: DEFAULT_ROSTER, blank: () => ({ time: '', loc: '', sun: '', mon: '', tue: '', wed: '', thu: '', fri: '' }), saved: 'טבלת התורנויות נשמרה' },
+  tasks: { doc: 'tasks', defaults: DEFAULT_TASKS, blank: () => ({ date: '', team: '', event: '' }), saved: 'הטבלה נשמרה',
+    cols: [['date', 'תאריך', '120px'], ['team', 'צוות אחראי', '32%'], ['event', 'נושאים ואירועים', '']] },
+  plenary: { doc: 'plenary', defaults: DEFAULT_PLENARY, blank: () => ({ date: '', topic: '' }), saved: 'לוח המליאות נשמר',
+    cols: [['date', 'תאריך', '130px'], ['topic', 'נושא המליאה', '']] },
+};
+const DOC_KEYS = { announcements: 'announcements', calendar: 'calendar', rosterMatrix: 'roster', tasks: 'tasks', plenary: 'plenary', calendarEvents: 'events' };
+const tableRows = t => { const d = S.data[t]; return d && Array.isArray(d.data) ? d.data : TBL[t].defaults; };
+const eventsList = () => (S.data.events && Array.isArray(S.data.events.items)) ? S.data.events.items : [];
+const isMine = b => !!S.me && ((b.username && b.username === S.me.username) || b.createdBy === S.me.uid);
+function isMeName(name) {
+  if (!S.me || !name) return false;
+  const n = norm(name), full = norm(S.me.displayName), first = full.split(' ')[0];
+  return n === full || n === first;
+}
+function dutyBlocks(dow) {
+  const key = DAY_KEYS[dow], groups = [], byTime = new Map();
+  for (const r of tableRows('roster')) {
+    const name = String(r[key] || '').trim();
+    if (!name) continue;
+    if (!byTime.has(r.time)) { const g = { time: r.time, range: parseRange(r.time), items: [] }; byTime.set(r.time, g); groups.push(g); }
+    byTime.get(r.time).items.push({ loc: r.loc, name, mine: isMeName(name) });
+  }
+  return groups.sort((a, b) => (a.range ? a.range[0] : 1e4) - (b.range ? b.range[0] : 1e4));
+}
+function nextMyDuty() {
+  const t = todayD(), mins = minsNow();
+  for (let i = 0; i < 8; i++) {
+    const d = addDays(t, i);
+    if (d.getDay() === 6) continue;
+    for (const g of dutyBlocks(d.getDay())) {
+      if (i === 0 && g.range && g.range[1] <= mins) continue;
+      const mine = g.items.filter(x => x.mine);
+      if (mine.length) return { d, g, loc: mine.map(x => x.loc).join(', ') };
+    }
+  }
+  return null;
+}
+function nextPlenary() {
+  const t = todayD(); let best = null;
+  for (const r of tableRows('plenary')) { const d = parseDM(r.date); if (d && d >= t && (!best || d < best.d)) best = { d, topic: r.topic }; }
+  return best;
+}
+function upcomingMine() {
+  const t = ymd(todayD());
+  return S.myBookings.filter(b => b.date >= t).sort((a, b) => a.date.localeCompare(b.date) || a.hour - b.hour);
+}
+function availDate() { const t = todayD(); return t.getDay() === 6 ? addDays(t, 1) : t; }
+function defaultWeek() { return startOfWeek(availDate()); }
+
+/* =====================================================================
+   כניסה ויציאה
+   ===================================================================== */
+async function boot() {
+  if (DEMO) {
+    const note = 'מצב תצוגה: הנתונים נשמרים רק בדפדפן הזה. אפשר להיכנס עם ella / 1234 (הרשאת עריכה) או עם yael / 1234 (מורה).';
+    $('#demo-note').innerHTML = `${esc(note)}<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" type="button" data-act="demo-login" data-u="ella">כניסה עם הרשאת עריכה</button><button class="btn btn-secondary btn-sm" type="button" data-act="demo-login" data-u="yael">כניסה כמורה</button></div>`;
+    $('#demo-note').hidden = false;
+    $('#demo-banner').textContent = note; $('#demo-banner').hidden = false;
+  }
+  try { api = DEMO ? createDemoApi() : await createFirebaseApi(); }
+  catch (e) {
+    console.error(e);
+    document.body.classList.remove('booting');
+    showLoginError('אין חיבור לשרת. בדקו את החיבור לאינטרנט ורעננו את הדף.');
+    return;
+  }
+  api.onAuth((profile, err) => {
+    document.body.classList.remove('booting');
+    if (profile) enterApp(profile);
+    else { leaveApp(); if (err) showLoginError(err); }
+  });
+}
+function showLoginError(msg) { const e = $('#lg-error'); e.textContent = msg; e.hidden = false; }
+
+function enterApp(profile) {
+  const first = !S.me;
+  S.me = profile;
+  S.isAdmin = profile.role === 'admin' || !!profile.super;
+  document.body.classList.toggle('is-admin', S.isAdmin);
+  $('#login-view').hidden = true;
+  $('#app').hidden = false;
+  $('#lg-pass').value = '';
+  $('#lg-error').hidden = true;
+  renderNav(); renderUserCard();
+  if (first) {
+    S.cal.month = new Date(todayD().getFullYear(), todayD().getMonth(), 1);
+    S.cal.sel = ymd(todayD());
+    startData();
+    if (S.isAdmin) api.migrateLegacy().then(n => { if (n) toast('הנתונים מהאתר הקודם הועתקו לפורטל החדש'); }).catch(e => console.warn('העתקת הנתונים מהאתר הקודם לא הצליחה, ננסה שוב בכניסה הבאה', e));
+  }
+  route();
+}
+function leaveApp() {
+  S.unsubs.forEach(f => { try { f(); } catch (e) { /* */ } });
+  if (S.weekUnsub) S.weekUnsub();
+  Object.assign(S, { me: null, isAdmin: false, usersWatched: false, data: {}, unsubs: [], weekUnsub: null, weekKey: null, week: null, weekBookings: [], dayBookings: [], myBookings: [], users: [], editing: {}, drafts: {}, annForm: false });
+  document.body.classList.remove('is-admin', 'nav-open');
+  $$('#hero, #cal-card, #ann-card, #duty-card, #mybk-card, #rooms-card, #page-roster, #page-room, #page-tasks, #page-plenary, #page-users, #nav, #sb-user').forEach(el => { el.innerHTML = ''; });
+  $('#app').hidden = true;
+  $('#login-view').hidden = false;
+  closeModal();
+}
+function startData() {
+  for (const [docName, key] of Object.entries(DOC_KEYS)) {
+    S.unsubs.push(api.watchDoc(docName, data => { S.data[key] = data; onData(key); }));
+  }
+  S.unsubs.push(api.watchMyBookings(S.me.username, list => { S.myBookings = list; renderHero(); renderMyBookings(); }));
+  const ad = ymd(availDate());
+  S.unsubs.push(api.watchBookings(ad, ad, list => { S.dayBookings = list; renderRoomsToday(); }));
+  S.unsubs.push(api.watchProfile(S.me.uid, p => {
+    if (!S.me) return;
+    if (!p) { toast('הגישה שלך לפורטל הוסרה', 'err'); api.logout(); return; }
+    const roleChanged = (p.role === 'admin' || !!p.super) !== S.isAdmin;
+    S.me = p;
+    if (roleChanged) { enterApp(p); if (S.isAdmin && !S.usersWatched) watchUsers(); }
+    else renderUserCard();
+  }));
+  if (S.isAdmin) watchUsers();
+}
+function watchUsers() {
+  S.usersWatched = true;
+  S.unsubs.push(api.watchUsers(list => { S.users = list; renderUsersTable(); }));
+}
+function onData(key) {
+  if (key === 'announcements') renderAnnouncements();
+  if (key === 'calendar' || key === 'events') renderCalendar();
+  if (key === 'roster') { renderHero(); renderDuties(); if (S.page === 'roster' && !S.editing.roster) renderRosterTable(); }
+  if (key === 'tasks' || key === 'plenary') {
+    renderCalendar(); if (key === 'plenary') renderHero();
+    if (S.page === key && !S.editing[key]) renderSimple(key);
+  }
+}
+
+/* =====================================================================
+   ניווט
+   ===================================================================== */
+function renderNav() {
+  const groups = [
+    { items: [{ to: 'home', label: 'ראשי', icon: 'home' }, { to: 'roster', label: 'תורנויות חצר', icon: 'shield' }] },
+    { label: 'שיבוץ מרחבי למידה', items: ROOMS.map(r => ({ to: 'room/' + r.id, label: r.name, icon: r.icon, color: r.color })) },
+    { label: 'צוות', items: [
+      { to: 'tasks', label: 'לוקחים אחריות', icon: 'flag' }, { to: 'plenary', label: 'מליאות צוות', icon: 'users' },
+      { href: DRIVE_URL, label: 'Drive צוות', icon: 'folder' }, { href: PADLET_URL, label: 'Padlet', icon: 'board' }] },
+  ];
+  if (S.isAdmin) groups.push({ label: 'ניהול', items: [{ to: 'users', label: 'ניהול צוות והרשאות', icon: 'key' }] });
+  $('#nav').innerHTML = groups.map(g => `<div class="nav-group">${g.label ? `<div class="nav-label">${g.label}</div>` : ''}${g.items.map(it => it.href
+    ? `<a class="nav-item" href="${it.href}" target="_blank" rel="noopener">${icon(it.icon)}<span>${it.label}</span>${icon('external', 'nav-ext')}</a>`
+    : `<a class="nav-item${it.color ? ' room' : ''}" href="#/${it.to}" data-to="${it.to}"${it.color ? ` style="--rc:${it.color}"` : ''}>${icon(it.icon)}<span>${it.label}</span></a>`).join('')}</div>`).join('');
+}
+function renderUserCard() {
+  const me = S.me;
+  $('#sb-user').innerHTML = `<span class="avatar">${esc(initials(me.displayName))}</span>
+    <div class="who"><strong>${esc(me.displayName)}</strong><span>${esc(me.title || (S.isAdmin ? 'הרשאת עריכה' : 'צוות חינוכי'))}</span></div>
+    <button class="icon-btn" data-act="change-pass" title="החלפת סיסמה" aria-label="החלפת סיסמה">${icon('key')}</button>
+    <button class="icon-btn" data-act="logout" title="יציאה" aria-label="יציאה מהפורטל">${icon('logout')}</button>`;
+}
+const PAGE_META = {
+  home: () => ['ראשי', ''],
+  roster: () => ['תורנויות חצר', `טבלת התורנויות המלאה לשנת ${schoolYearHeb()}`],
+  room: () => [roomById(S.roomId).name, 'שיבוץ שבועי לפי תאריך ושעת לימוד'],
+  tasks: () => ['לוקחים אחריות', 'אירועים וטקסים לאורך השנה, והצוותים שאחראים עליהם'],
+  plenary: () => ['מליאות צוות', `לוח המליאות לשנת ${schoolYearHeb()}`],
+  users: () => ['ניהול צוות והרשאות', 'יצירת משתמשים, איפוס סיסמאות והרשאות עריכה'],
+};
+function route() {
+  if (!S.me) return;
+  let [page, arg] = (location.hash.replace(/^#\/?/, '') || 'home').split('/');
+  if (page === 'room' && !roomById(arg)) page = 'home';
+  if (page === 'users' && !S.isAdmin) page = 'home';
+  if (!PAGE_META[page]) page = 'home';
+  const changed = S.page !== page || S.roomId !== (page === 'room' ? arg : null);
+  S.page = page;
+  S.roomId = page === 'room' ? arg : null;
+  $$('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
+  const navKey = page === 'room' ? 'room/' + arg : page;
+  $$('.nav-item[data-to]').forEach(a => { const on = a.dataset.to === navKey; a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.body.classList.remove('nav-open');
+  const [title, sub] = PAGE_META[page]();
+  $('#page-title').textContent = title;
+  $('#page-sub').textContent = sub;
+  $('#page-sub').hidden = !sub;
+  document.title = `${title} | פורטל הצוות שלנו`;
+  renderPage();
+  if (changed) window.scrollTo(0, 0);
+}
+function renderPage() {
+  switch (S.page) {
+    case 'home': renderHome(); break;
+    case 'roster': renderRoster(); break;
+    case 'room': renderRoom(); break;
+    case 'tasks': case 'plenary': renderSimple(S.page); break;
+    case 'users': renderUsers(); break;
+  }
+}
+function tick() {
+  const n = new Date();
+  $('#tb-clock').textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}`;
+  $('#tb-date').textContent = `יום ${DAY_NAMES[n.getDay()]}, ${dm(n)}`;
+  if (S.me && S.page === 'home' && tick.last !== n.getMinutes()) { renderHero(); renderDuties(); }
+  tick.last = n.getMinutes();
+}
+
+/* =====================================================================
+   עמוד ראשי
+   ===================================================================== */
+function renderHome() { renderHero(); renderCalendar(); renderAnnouncements(); renderDuties(); renderMyBookings(); renderRoomsToday(); }
+
+function renderHero() {
+  const el = $('#hero');
+  if (!el || !S.me) return;
+  const now = new Date(), hr = now.getHours();
+  const greet = hr < 5 ? 'לילה טוב' : hr < 12 ? 'בוקר טוב' : hr < 17 ? 'צהריים טובים' : hr < 21 ? 'ערב טוב' : 'לילה טוב';
+  const first = esc(String(S.me.displayName).split(' ')[0]);
+  const nd = nextMyDuty(), np = nextPlenary(), nb = upcomingMine()[0];
+  const nbRoom = nb && roomById(nb.room);
+  el.innerHTML = `
+    <div class="hero-head">
+      <h2 class="hero-greet">${greet}, ${first}</h2>
+      <p class="hero-date"><b>יום ${DAY_NAMES[now.getDay()]}, ${now.getDate()} ב${MONTHS[now.getMonth()]} ${now.getFullYear()}</b><span>${hebrewDate(now)}</span></p>
     </div>
+    <img class="hero-logo" src="illustration_and_text.png" alt="בית הספר הממלכתי שלנו, תל מונד">
+    <div class="hero-tl">${timelineHtml(now)}</div>
+    <div class="hero-facts">
+      <div class="fact"><small>התורנות הבאה שלך</small><div>${nd ? `${dayLabel(nd.d)}, ${fmtRange(nd.g.time)}<br><span>${esc(nd.loc)}</span>` : '<span>השם שלך לא מופיע בטבלת התורנויות</span>'}</div></div>
+      <div class="fact"><small>המליאה הקרובה</small><div>${np ? `${dayLabel(np.d)}<br><span>${esc(np.topic)}</span>` : '<span>אין מליאות מתוכננות</span>'}</div></div>
+      <div class="fact"><small>השיבוץ הקרוב שלך</small><div>${nb && nbRoom ? `${dayLabel(parseYmd(nb.date))}, שעה ${nb.hour}<br><span>${nbRoom.name}${nb.className ? `, כיתה ${esc(nb.className)}` : ''}</span>` : '<span>אין שיבוצים קרובים</span>'}</div></div>
+    </div>`;
+}
+function timelineHtml(now) {
+  const dow = now.getDay();
+  if (dow === 6) return '<p class="tl-empty">שבת שלום. אין תורנויות היום, ויום הלימודים הבא ביום ראשון.</p>';
+  const T0 = 7 * 60 + 30, T1 = 14 * 60, span = T1 - T0;
+  const pct = m => ((Math.min(Math.max(m, T0), T1) - T0) / span) * 100;
+  const mins = now.getHours() * 60 + now.getMinutes();
+  const blocks = dutyBlocks(dow).filter(g => g.range);
+  let ticks = '';
+  for (let h = 8; h <= 13; h++) ticks += `<span class="tl-tick" style="inset-inline-start:${pct(h * 60)}%"><span>${h}:00</span></span>`;
+  const anyMine = blocks.some(g => g.items.some(i => i.mine));
+  const bl = blocks.map(g => {
+    const mine = g.items.some(i => i.mine);
+    return `<span class="tl-block${mine ? ' mine' : ''}${g.range[1] <= mins ? ' past' : ''}" style="inset-inline-start:${pct(g.range[0])}%;width:${Math.max(pct(g.range[1]) - pct(g.range[0]), 1)}%" title="${esc(fmtRange(g.time))}: ${g.items.length} עמדות תורנות"></span>`;
+  }).join('');
+  const nowEl = mins >= T0 && mins <= T1 ? `<span class="tl-now" style="inset-inline-start:${pct(mins)}%"></span>` : '';
+  const cur = blocks.find(g => mins >= g.range[0] && mins < g.range[1]);
+  const next = blocks.find(g => g.range[0] > mins);
+  let status;
+  if (!blocks.length) status = 'לא הוזנו תורנויות ליום הזה.';
+  else if (cur) status = `<b>עכשיו הפסקה, ${fmtRange(cur.time)}.</b> ${cur.items.length} עמדות תורנות פעילות.`;
+  else if (next && mins < T0) status = `יום הלימודים עוד לא התחיל. התורנות הראשונה ב-${fmtRange(next.time)}.`;
+  else if (next) status = `ההפסקה הבאה: <b>${fmtRange(next.time)}</b>, עם ${next.items.length} עמדות תורנות.`;
+  else status = 'התורנויות של היום הסתיימו.';
+  return `<div class="tl-status">${status}</div>
+    <div class="tl-track">${ticks}${bl}${nowEl}</div>
+    <div class="tl-legend"><span><i></i>הפסקות עם תורנות</span>${anyMine ? '<span><i class="m"></i>התורנות שלך</span>' : ''}${nowEl ? '<span><i class="n"></i>השעה עכשיו</span>' : ''}</div>`;
+}
 
-    <script>
-        // --- ניהול משתמשים והרשאות ---
-        let currentUser = '';
-        const admins = ['ella', 'ayelet', 'yonit', 'yaara', 'yaya'];
-        const namesMap = { 'ella': 'אלה (סגנית)', 'ayelet': 'אילת (מנהלת)', 'yonit': 'יונית (יועצת)', 'yaara': 'יערה (מנהלנית)', 'yaya': 'יערה (מנהלנית)' };
+/* ---------- לוח החודש ---------- */
+const TYPE_LABEL = { event: 'אירוע', meeting: 'ישיבת צוות', holiday: 'חופשה', plenary: 'מליאה', task: 'לוקחים אחריות' };
+function calendarItems() {
+  const map = new Map();
+  const add = (d, it) => { if (!d || isNaN(d)) return; const k = ymd(d); if (!map.has(k)) map.set(k, []); map.get(k).push(it); };
+  for (const r of tableRows('plenary')) if (r.topic) add(parseDM(r.date), { title: r.topic, type: 'plenary', auto: true });
+  for (const r of tableRows('tasks')) if (r.event) add(parseDM(r.date), { title: r.event, sub: r.team, type: 'task', auto: true });
+  for (const e of eventsList()) add(parseYmd(e.date), { ...e, type: e.type || 'event' });
+  return map;
+}
+function renderCalendar() {
+  const el = $('#cal-card');
+  if (!el || !S.me || !S.cal.month) return;
+  const grid = S.cal.mode === 'grid';
+  let body = '';
+  if (grid) {
+    const m = S.cal.month, first = new Date(m.getFullYear(), m.getMonth(), 1), last = new Date(m.getFullYear(), m.getMonth() + 1, 0);
+    const a = hebParts(first), b = hebParts(last);
+    const hebRange = !a ? '' : a.month === b.month ? `${a.month} ${a.year}` : a.year === b.year ? `${a.month}–${b.month} ${a.year}` : `${a.month} ${a.year}–${b.month} ${b.year}`;
+    const items = calendarItems(), today = ymd(todayD());
+    let cells = DOW_SHORT.map(d => `<div class="cal-dow">${d}</div>`).join('');
+    for (let d = startOfWeek(first); d <= last || d.getDay() !== 0; d = addDays(d, 1)) {
+      const k = ymd(d), its = items.get(k) || [];
+      const cls = ['cal-day', d.getMonth() !== m.getMonth() ? 'out' : '', d.getDay() === 6 ? 'shabbat' : '', k === today ? 'today' : '', k === S.cal.sel ? 'sel' : ''].filter(Boolean).join(' ');
+      const label = `${d.getDate()} ב${MONTHS[d.getMonth()]}${its.length ? `, ${its.length} אירועים` : ''}`;
+      cells += `<button class="${cls}" data-act="cal-day" data-d="${k}" aria-label="${label}" aria-pressed="${k === S.cal.sel}">
+        <span class="dn"><b>${d.getDate()}</b><span class="hd">${hebDay(d)}</span></span>
+        <span class="pills">${its.slice(0, 2).map(it => `<span class="pill t-${it.type}">${esc(it.title)}</span>`).join('')}${its.length > 2 ? `<span class="more">ועוד ${its.length - 2}</span>` : ''}</span></button>`;
+    }
+    const sel = parseYmd(S.cal.sel), selItems = items.get(S.cal.sel) || [];
+    body = `<div class="cal-nav">
+        <button class="icon-btn" data-act="cal-nav" data-d="-1" aria-label="החודש הקודם">${icon('chevR')}</button>
+        <button class="icon-btn" data-act="cal-nav" data-d="1" aria-label="החודש הבא">${icon('chevL')}</button>
+        <div class="cal-title"><span class="cal-month">${MONTHS[m.getMonth()]} ${m.getFullYear()}</span><span class="cal-heb">${hebRange}</span></div>
+        <button class="btn btn-ghost btn-sm" data-act="cal-nav" data-d="0">חזרה להיום</button>
+      </div>
+      <div class="cal-grid">${cells}</div>
+      <div class="day-panel">
+        <div class="dp-head"><strong>יום ${DAY_NAMES[sel.getDay()]}, ${sel.getDate()} ב${MONTHS[sel.getMonth()]}</strong><span class="muted">${hebrewDate(sel, false)}</span></div>
+        ${selItems.length ? `<ul class="dp-list">${selItems.map(it => `<li><span class="tag t-${it.type}">${TYPE_LABEL[it.type] || 'אירוע'}</span><span class="grow">${esc(it.title)}${it.sub ? ` <span class="muted">(${esc(it.sub)})</span>` : ''}</span>${S.isAdmin && !it.auto ? `<button class="icon-btn sm" data-act="ev-del" data-id="${esc(it.id)}" aria-label="מחיקת האירוע">${icon('trash')}</button>` : ''}</li>`).join('')}</ul>` : '<p class="empty">אין אירועים ביום הזה.</p>'}
+        ${S.isAdmin ? `<form class="ev-form" id="ev-form">
+            <input name="title" placeholder="אירוע חדש ליום הזה" aria-label="שם האירוע" maxlength="120" required>
+            <select name="type" aria-label="סוג האירוע"><option value="event">אירוע</option><option value="meeting">ישיבת צוות</option><option value="holiday">חופשה</option></select>
+            <button class="btn btn-primary btn-sm" type="submit">הוספה ללוח</button>
+            <p class="hint">מליאות ואירועי "לוקחים אחריות" עם תאריך נכנסים ללוח אוטומטית מהטבלאות שלהם.</p>
+          </form>` : ''}
+      </div>`;
+  } else {
+    const url = S.data.calendar && S.data.calendar.url;
+    body = `${S.isAdmin ? `<div style="margin-bottom:12px"><button class="btn btn-secondary btn-sm" data-act="cal-upload">${icon('upload')}העלאת לוח חדש</button></div>` : ''}
+      ${url ? `<button class="board" data-act="cal-zoom" aria-label="הגדלת הלוח החודשי"><img src="${esc(url)}" alt="הלוח החודשי"></button>`
+        : `<div class="board-empty">${icon('image')}<strong>הלוח החודשי עוד לא הועלה</strong><span>${S.isAdmin ? 'העלו תמונה של הלוח (JPG או PNG) והיא תוצג כאן לכל הצוות.' : 'הלוח יופיע כאן אחרי שצוות ההנהלה יעלה אותו.'}</span></div>`}`;
+  }
+  el.innerHTML = `<div class="card-head"><h2>${icon('calendar')}לוח החודש</h2><span class="grow"></span>
+      <div class="seg" role="group" aria-label="תצוגת הלוח"><button data-act="cal-mode" data-mode="grid" class="${grid ? 'on' : ''}" aria-pressed="${grid}">לוח אירועים</button><button data-act="cal-mode" data-mode="image" class="${grid ? '' : 'on'}" aria-pressed="${!grid}">הלוח החודשי המלא</button></div></div>
+    <div class="card-body">${body}</div>`;
+}
 
-        // --- נתונים התחלתיים ---
-        const defaultRoster = [
-            { time: '7:45-8:00', loc: 'מבואת א-ב + חצר', sun: 'יעל', mon: 'מעין', tue: 'ליטל', wed: 'רונאת', thu: 'ליטל', fri: 'מעין' },
-            { time: '7:45-8:00', loc: 'מבואת ג\'-ו\' + חצר אחורית', sun: 'אלמוג', mon: 'קרין', tue: 'קרין', wed: 'אלמוג', thu: 'אורלי', fri: 'גילה' },
-            { time: '7:45-8:00', loc: 'אמפיגן', sun: 'מור', mon: 'יעל', tue: 'רונאת', wed: 'מור', thu: 'דנה', fri: 'אלה' },
+/* ---------- הודעות ---------- */
+function annItems() {
+  const d = S.data.announcements;
+  if (!d) return [];
+  if (Array.isArray(d.items)) return d.items;
+  if (d.text) return String(d.text).split('\n').filter(x => x.trim()).map((t, i) => ({ id: 'legacy' + i, text: t.trim(), urgent: false }));
+  return [];
+}
+function renderAnnouncements() {
+  const el = $('#ann-card');
+  if (!el || !S.me) return;
+  const keep = $('#ann-form textarea')?.value || '';
+  const keepUrgent = $('#ann-form input[name=urgent]')?.checked || false;
+  const items = [...annItems()].sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || (b.date || 0) - (a.date || 0));
+  el.innerHTML = `<div class="card-head"><h2>${icon('megaphone')}הודעות ועדכונים</h2><span class="grow"></span>${S.isAdmin && !S.annForm ? `<button class="btn btn-secondary btn-sm" data-act="ann-toggle">${icon('plus')}הודעה חדשה</button>` : ''}</div>
+    <div class="card-body">
+      ${S.isAdmin && S.annForm ? `<form class="ann-form" id="ann-form">
+          <textarea name="text" placeholder="מה חשוב שהצוות ידע?" aria-label="תוכן ההודעה" maxlength="1500" required>${esc(keep)}</textarea>
+          <div class="row"><label class="check"><input type="checkbox" name="urgent"${keepUrgent ? ' checked' : ''}> הודעה דחופה</label><span class="grow"></span>
+          <button class="btn btn-ghost btn-sm" type="button" data-act="ann-toggle">סגירה</button><button class="btn btn-primary btn-sm" type="submit">פרסום ההודעה</button></div>
+        </form>` : ''}
+      ${items.length ? `<ul class="ann">${items.map(it => `<li class="${it.urgent ? 'urgent' : ''}"><div class="grow"><div class="txt">${linkify(it.text)}</div>
+          ${it.urgent || it.date || it.by ? `<div class="meta">${it.urgent ? '<span class="tag red">דחוף</span>' : ''}${it.by ? `<span>${esc(it.by)}</span>` : ''}${it.date ? `<span>${relTime(it.date)}</span>` : ''}</div>` : ''}</div>
+          ${S.isAdmin ? `<button class="icon-btn sm" data-act="ann-del" data-id="${esc(it.id)}" aria-label="מחיקת ההודעה">${icon('trash')}</button>` : ''}</li>`).join('')}</ul>`
+        : `<p class="empty">אין הודעות חדשות.${S.isAdmin ? ' הודעה שתפרסמו כאן תופיע לכל הצוות.' : ''}</p>`}
+    </div>`;
+}
 
-            { time: '9:45-10:10', loc: 'מבואת א\'-ב\'', sun: 'רוני', mon: 'קארין מסוט', tue: 'יונית', wed: 'יסמין', thu: 'יערית', fri: 'ענת' },
-            { time: '9:45-10:10', loc: 'חצר א\'-ב\'', sun: 'מעין', mon: 'ליטל', tue: 'רחלי', wed: 'עדן', thu: 'דויד', fri: 'יעל' },
-            { time: '9:45-10:10', loc: 'מבואת ג\'-ד\'', sun: 'זיינה', mon: 'מיכל הורביץ', tue: 'אוהאר', wed: 'הילה', thu: 'קייסי', fri: 'ניבה' },
-            { time: '9:45-10:10', loc: 'מבואת ה-ו ואמפיגן תחתון', sun: 'קורל', mon: 'הדר', tue: 'דנה', wed: 'חלי', thu: 'שירה', fri: 'שירן' },
-            { time: '9:45-10:10', loc: 'אמפיגן עליון וספרייה', sun: 'עודי', mon: 'רונאת', tue: 'אלמוג', wed: 'גילה', thu: 'מור', fri: 'רלי' },
-            { time: '9:45-10:10', loc: 'חצר אחורית', sun: 'אלה', mon: 'מיכל שלומי', tue: 'אורפז', wed: 'טל', thu: 'ברכה', fri: 'קרין' },
+/* ---------- תורנויות היום ---------- */
+function renderDuties() {
+  const el = $('#duty-card');
+  if (!el || !S.me) return;
+  const now = new Date(), dow = now.getDay(), mins = minsNow();
+  let body;
+  if (dow === 6) body = '<p class="empty">שבת שלום. אין תורנויות היום.</p>';
+  else {
+    const blocks = dutyBlocks(dow);
+    const nextIdx = blocks.findIndex(g => g.range && g.range[0] > mins);
+    body = blocks.length ? blocks.map((g, i) => {
+      const r = g.range, nowIn = r && mins >= r[0] && mins < r[1], past = r && mins >= r[1];
+      const tag = nowIn ? '<span class="tag green">עכשיו</span>' : i === nextIdx ? '<span class="tag">הבאה</span>' : '';
+      return `<div class="duty-group${past ? ' past' : ''}"><div class="duty-head">${icon('clock')}<span>${esc(fmtRange(g.time))}</span>${tag}</div>
+        <ul class="duty-list">${g.items.map(it => `<li class="${it.mine ? 'mine' : ''}"><span class="loc">${esc(it.loc)}</span><span class="who">${esc(it.name)}${it.mine ? '<span class="tag green">שלך</span>' : ''}</span></li>`).join('')}</ul></div>`;
+    }).join('') : '<p class="empty">לא הוזנו תורנויות ליום הזה.</p>';
+  }
+  el.innerHTML = `<div class="card-head"><h2>${icon('shield')}תורנויות היום</h2><span class="grow"></span><a class="btn btn-ghost btn-sm" href="#/roster">לטבלה המלאה</a></div><div class="card-body">${body}</div>`;
+}
 
-            { time: '11:45-12:00', loc: 'מבואת א\'-ב\'', sun: 'יסמין', mon: 'יסמין', tue: 'יונית', wed: 'ענת', thu: 'הילה', fri: '' },
-            { time: '11:45-12:00', loc: 'חצר א\'-ב\'', sun: 'ענת', mon: 'עודיי', tue: 'מיכל שלומי', wed: 'עודיי', thu: 'מיכל הורוביץ', fri: '' },
-            { time: '11:45-12:00', loc: 'מבואת ג\'-ד\'', sun: 'יערית', mon: 'אלה', tue: 'רלי', wed: 'אורפז', thu: 'זיינה', fri: '' },
-            { time: '11:45-12:00', loc: 'מבואת ה-ו\' ואמפיגן תחתון', sun: 'שירן', mon: 'שירה', tue: 'קורל', wed: 'נופר', thu: 'חלי', fri: '' },
-            { time: '11:45-12:00', loc: 'אמפיגן עליון וספרייה', sun: 'אזהאר', mon: 'שירן', tue: 'ברכה', wed: 'שירה', thu: 'גילה', fri: '' },
-            { time: '11:45-12:00', loc: 'חצר אחורית', sun: 'ברכה', mon: 'לבנת', tue: 'הדר', wed: 'רלי', thu: 'הדר', fri: '' }
-        ];
+/* ---------- השיבוצים שלי + מרחבים היום ---------- */
+function renderMyBookings() {
+  const el = $('#mybk-card');
+  if (!el || !S.me) return;
+  const list = upcomingMine();
+  el.innerHTML = `<div class="card-head"><h2>${icon('calendar')}השיבוצים הקרובים שלי</h2>${list.length ? `<span class="count">${list.length}</span>` : ''}</div>
+    <div class="card-body">${list.length ? `<ul class="bk-list">${list.slice(0, 8).map(b => { const r = roomById(b.room) || ROOMS[0]; return `<li style="--rc:${r.color}">
+        <span class="bk-ic">${icon(r.icon)}</span><div class="grow"><strong>${r.name}</strong><span class="muted">${dayLabel(parseYmd(b.date))}, שעה ${b.hour}${b.className ? `, כיתה ${esc(b.className)}` : ''}</span></div>
+        <button class="icon-btn sm" data-act="cancel" data-id="${esc(b.id)}" aria-label="ביטול השיבוץ" title="ביטול השיבוץ">${icon('x')}</button></li>`; }).join('')}</ul>${list.length > 8 ? `<p class="muted" style="margin:10px 0 0">ועוד ${list.length - 8} שיבוצים</p>` : ''}`
+      : '<p class="empty">אין לך שיבוצים קרובים. כדי לשבץ, בחרו מרחב למידה בתפריט או ברשימת המרחבים.</p>'}</div>`;
+}
+function renderRoomsToday() {
+  const el = $('#rooms-card');
+  if (!el || !S.me) return;
+  const d = availDate(), k = ymd(d), isToday = k === ymd(todayD());
+  el.innerHTML = `<div class="card-head"><h2>${icon('grid')}מרחבי הלמידה ${isToday ? 'היום' : `ביום ${DAY_NAMES[d.getDay()]}`}</h2></div>
+    <div class="card-body"><ul class="rt-list">${ROOMS.map(r => {
+      const taken = new Map(S.dayBookings.filter(b => b.room === r.id && b.date === k).map(b => [Number(b.hour), b]));
+      const free = HOURS.filter(h => !taken.has(h)).length;
+      return `<li style="--rc:${r.color}"><a class="rt-name" href="#/room/${r.id}"><span class="bk-ic">${icon(r.icon)}</span>${r.name}</a>
+        <div class="slots" aria-label="שעות תפוסות">${HOURS.map(h => { const b = taken.get(h); return `<span class="${b ? 'on' : ''}" title="${b ? `שעה ${h}: ${esc(b.className ? b.className + ', ' : '')}${esc(b.teacherName)}` : `שעה ${h}: פנויה`}">${h}</span>`; }).join('')}</div>
+        <span class="free">${free ? `${free} שעות פנויות` : 'הכול תפוס'}</span>
+        <button class="btn btn-secondary btn-sm" data-act="new-booking" data-room="${r.id}" data-date="${k}">שיבוץ</button></li>`;
+    }).join('')}</ul></div>`;
+}
 
-        const defaultPlenaryData = [
-            { date: '1/9', topic: 'הרמת כוסית ראש השנה' }, { date: '8/9', topic: 'הדרכת גלים פרו + תקשוב(מיכל שלומי)' },
-            { date: '15/9', topic: 'נציג/ה הסתדרות המורים + נהלים ושגרות' }, { date: '6/10', topic: 'פעילות גיבוש לצוות' },
-            { date: '13/10', topic: 'השתלמות מפגש 1' }, { date: '20/10', topic: 'שכבת ב\' משתפת ומארחת' },
-            { date: '3/11', topic: 'שכבת ג\' משתפת ומארחת' }, { date: '10/11', topic: 'השתלמות מפגש 2' },
-            { date: '17/11', topic: 'ישיבות פדגוגיות, ימי הורים ותעודות' }, { date: '24/11', topic: 'השתלמות מפגש 3' },
-            { date: '1/12', topic: 'מליאה בחסות יונית ורונאת' }, { date: '15/12', topic: 'השתלמות מפגש 4' },
-            { date: '22/12', topic: 'שכבת ד\' משתפת ומארחת' }, { date: '29/12', topic: 'מפגש השתלמות 5' },
-            { date: '5/1', topic: 'שכבת ה משתפת ומארחת' }, { date: '12/1', topic: 'מפגש השתלמות 6' },
-            { date: '19/1', topic: 'מליאה בחסות יונית' }, { date: '26/1', topic: 'מפגש השתלמות 7' },
-            { date: '2/2', topic: 'שכבת ו\' משתפת ומארחת' }, { date: '9/2', topic: 'מוגנות ברשת - מיכל שלומי' },
-            { date: '16/2', topic: 'מפגש השתלמות 8' }, { date: '23/2', topic: 'מפגש השתלמות 9' },
-            { date: '2/3', topic: 'שכבת א\' משתפת ומארחת' }, { date: '9/3', topic: 'מפגש השתלמות 10' },
-            { date: '16/3', topic: 'מפגש רכזות מקצוע' }, { date: '30/3', topic: 'צוות חינוך מיוחד' },
-            { date: '6/4', topic: 'קומות- אתגרים והכלחות' }, { date: '4/5', topic: 'מפגש רכזות מקצוע' },
-            { date: '25/5', topic: 'צוות אנגלית' }, { date: '1/6', topic: 'תעודות' },
-            { date: '8/6', topic: 'צוות מדעים' }, { date: '15/6', topic: 'זמן כתיבת תעודות' },
-            { date: '29/6', topic: 'מליאת סיכום שנה' }
-        ];
+/* =====================================================================
+   שיבוץ מרחבים
+   ===================================================================== */
+function ensureWeekWatch() {
+  const key = ymd(S.week);
+  if (S.weekKey === key) return;
+  if (S.weekUnsub) S.weekUnsub();
+  S.weekKey = key;
+  S.weekBookings = [];
+  S.weekUnsub = api.watchBookings(key, ymd(addDays(S.week, 5)), list => { S.weekBookings = list; if (S.page === 'room') renderSched(); });
+}
+function renderRoom() {
+  const room = roomById(S.roomId), el = $('#page-room');
+  if (!S.week) S.week = defaultWeek();
+  ensureWeekWatch();
+  el.style.setProperty('--rc', room.color);
+  el.innerHTML = `<div class="card">
+      <div class="room-head">
+        <div class="room-icon">${icon(room.icon)}</div>
+        <div class="grow"><h2>${room.name}</h2><p class="muted">לחצו על משבצת פנויה כדי לשבץ אותה, או על "שיבוץ חדש" כדי לבחור תאריך ושעה.</p></div>
+        <button class="btn btn-primary" data-act="new-booking">${icon('plus')}שיבוץ חדש</button>
+      </div>
+      <div class="week-bar">
+        <button class="btn btn-secondary btn-sm" data-act="week" data-d="-1">${icon('chevR')}השבוע הקודם</button>
+        <button class="btn btn-secondary btn-sm" data-act="week" data-d="0">השבוע</button>
+        <button class="btn btn-secondary btn-sm" data-act="week" data-d="1">השבוע הבא${icon('chevL')}</button>
+        <span class="week-label" id="week-label"></span>
+        <span class="grow"></span>
+        <div class="legend"><span><i class="l-mine"></i>השיבוצים שלי</span><span><i class="l-booked"></i>תפוס</span><span><i class="l-free"></i>פנוי</span></div>
+      </div>
+      <div class="tbl-wrap" id="sched-wrap"></div>
+    </div>`;
+  renderSched();
+  scrollToToday();
+}
+// בטלפון: גלילה אוטומטית אל העמודה של היום
+function scrollToToday() {
+  const wrap = $('#sched-wrap'), th = wrap && wrap.querySelector('th.today');
+  if (!th || wrap.scrollWidth <= wrap.clientWidth) return;
+  wrap.scrollLeft = th.offsetLeft - (wrap.clientWidth - th.offsetWidth) / 2 - (wrap.scrollWidth - wrap.clientWidth);
+}
+function renderSched() {
+  const wrap = $('#sched-wrap');
+  if (!wrap || S.page !== 'room') return;
+  const room = roomById(S.roomId), t = todayD(), tk = ymd(t);
+  const days = SCHOOL_DAYS.map(i => addDays(S.week, i));
+  $('#week-label').textContent = ltr(`${dm(days[0])}–${dm(days[5])}.${days[5].getFullYear()}`);
+  const book = new Map(S.weekBookings.filter(b => b.room === room.id).map(b => [`${b.date}_${b.hour}`, b]));
+  let html = `<table class="sched"><thead><tr><th class="hour-h">שעה</th>${days.map(d => `<th class="${ymd(d) === tk ? 'today' : ''}"><b>${DAY_NAMES[d.getDay()]}</b>${dm(d)}${ymd(d) === tk ? ' (היום)' : ''}</th>`).join('')}</tr></thead><tbody>`;
+  for (const h of HOURS) {
+    html += `<tr><td class="hour">${h}<small>שעה</small></td>`;
+    for (const d of days) {
+      const k = ymd(d), b = book.get(`${k}_${h}`), past = d < t, tcls = k === tk ? ' class="today"' : '';
+      if (b) {
+        const mine = isMine(b), canCancel = !past && (mine || S.isAdmin);
+        html += `<td${tcls}><div class="slot-booked${mine ? ' mine' : ''}${past ? ' past' : ''}">${b.className ? `<strong>${esc(b.className)}</strong>` : ''}<span>${esc(b.teacherName)}</span>${canCancel ? `<button class="x" data-act="cancel" data-id="${esc(b.id)}" aria-label="ביטול השיבוץ של ${esc(b.teacherName)}" title="ביטול השיבוץ">${icon('x')}</button>` : ''}</div></td>`;
+      } else if (past) {
+        html += `<td${tcls}><div class="slot-past"></div></td>`;
+      } else {
+        html += `<td${tcls}><button class="slot-free" data-act="slot" data-date="${k}" data-hour="${h}" aria-label="שיבוץ ל${room.name}, יום ${DAY_NAMES[d.getDay()]} ${dm(d)}, שעה ${h}">${icon('plus')}<span>שיבוץ</span></button></td>`;
+      }
+    }
+    html += '</tr>';
+  }
+  wrap.innerHTML = html + '</tbody></table>';
+}
+function openBooking({ room, date, hour } = {}) {
+  const t = todayD();
+  if (!date) date = S.page === 'room' && S.week > t ? ymd(S.week) : ymd(availDate());
+  room = room || S.roomId || ROOMS[0].id;
+  openModal(`${mHead('שיבוץ למרחב למידה')}
+    <form id="bk-form" novalidate>
+      <div class="m-body">
+        <label class="field"><span>מרחב</span><select name="room">${ROOMS.map(r => `<option value="${r.id}"${r.id === room ? ' selected' : ''}>${r.name}</option>`).join('')}</select></label>
+        <div class="form-row">
+          <label class="field"><span>תאריך</span><input type="date" name="date" min="${ymd(t)}" value="${date}" required></label>
+          <label class="field"><span>שעת לימוד</span><select name="hour">${HOURS.map(h => `<option value="${h}"${h === hour ? ' selected' : ''}>שעה ${h}</option>`).join('')}</select></label>
+        </div>
+        <div class="form-row">
+          <label class="field"><span>שם המורה</span><input name="teacher" value="${esc(S.me.displayName)}" maxlength="60" required></label>
+          <label class="field"><span>כיתה</span><input name="cls" list="classes-list" placeholder="למשל ג'2" maxlength="30" autocomplete="off" required${hour ? ' autofocus' : ''}></label>
+        </div>
+        <p class="form-error" id="bk-error" hidden></p>
+      </div>
+      <div class="m-foot"><button class="btn btn-primary" type="submit">שמירת השיבוץ</button><button class="btn btn-secondary" type="button" data-act="modal-close">סגירה</button></div>
+    </form>`);
+}
+async function submitBooking(form) {
+  const f = Object.fromEntries(new FormData(form));
+  const err = $('#bk-error'), btn = form.querySelector('[type=submit]');
+  const showErr = m => { err.textContent = m; err.hidden = false; };
+  err.hidden = true;
+  const teacher = f.teacher.trim(), cls = f.cls.trim(), hour = Number(f.hour);
+  if (!f.date) return showErr('בחרו תאריך.');
+  const d = parseYmd(f.date);
+  if (d < todayD()) return showErr('אי אפשר לשבץ לתאריך שכבר עבר.');
+  if (d.getDay() === 6) return showErr('בשבת אין לימודים. בחרו יום אחר.');
+  if (!teacher) return showErr('כתבו את שם המורה.');
+  if (!cls) return showErr('כתבו את הכיתה, למשל ג\'2.');
+  const room = roomById(f.room);
+  setBusy(btn, true, 'שומר…');
+  try {
+    await api.book({ room: room.id, date: f.date, hour, teacherName: teacher, className: cls, createdBy: S.me.uid, username: S.me.username });
+    closeModal(true);
+    toast(`השיבוץ נשמר: ${room.name}, ${dayLabel(d)}, שעה ${hour}`);
+  } catch (e) {
+    setBusy(btn, false);
+    if (e.code === 'taken') showErr(`שעה ${hour} ב${room.name} כבר משובצת ל${e.by?.teacherName || 'מורה אחרת'}${e.by?.className ? ` (${e.by.className})` : ''}. בחרו שעה או תאריך אחרים.`);
+    else showErr(errText(e));
+  }
+}
+async function cancelBooking(id) {
+  const b = [...S.weekBookings, ...S.myBookings, ...S.dayBookings].find(x => x.id === id);
+  if (!b) return;
+  const r = roomById(b.room);
+  const ok = await confirmDialog({ title: 'ביטול השיבוץ', text: `${r ? r.name : ''}, ${dayLabel(parseYmd(b.date))}, שעה ${b.hour}${b.className ? `, כיתה ${b.className}` : ''} (${b.teacherName}). המשבצת תתפנה לשיבוץ של מורים אחרים.`, ok: 'ביטול השיבוץ', cancel: 'השארת השיבוץ', danger: true });
+  if (!ok) return;
+  try { await api.cancelBooking(id); toast('השיבוץ בוטל'); } catch (e) { toast(errText(e), 'err'); }
+}
 
-        const defaultTasks = [
-            { date: '4/9', team: 'מחנכות ב\'- מעין וליטל', event: 'טקס פתיחת שנה' }, { date: '', team: 'שכבת ב', event: 'טקס תורה' },
-            { date: '', team: 'שכבת ב', event: 'ב\' קפה- יום המשפחה' }, { date: '', team: 'שכבת ג', event: 'טקס חנוכה' },
-            { date: '', team: 'שכבת ד', event: 'יום הראשונים' }, { date: '', team: 'שכבת ה', event: 'סדר פסח' },
-            { date: '', team: 'שכבת ו', event: 'יום הזיכרון לחללי מערכות ישראל' }, { date: '', team: 'שכבת ו', event: 'בנות מצווה' },
-            { date: '', team: 'רויטל, יונית', event: 'יום המעשים הטובים' }, { date: '', team: '', event: 'פורים' },
-            { date: '', team: 'צוות חינוך גופני', event: 'שבוע ההליכה' }, { date: '24/1', team: 'צוות מדעים', event: 'שבוע ירוק ט"ו בשבט בשיתוף שבוע החלל' },
-            { date: '25/10', team: 'צוות מדעים', event: 'שבוע קרקס מדעי' }, { date: '27/12', team: 'שירה בשיתוף מורות שפה', event: 'שבוע השפה העברי' },
-            { date: '', team: 'שירה', event: 'שבוע הספר' }, { date: '3/12', team: 'גילה בשיתוף צוות מתמטיקה', event: 'חנומטיקה' }
-        ];
+/* =====================================================================
+   טבלאות: תורנויות, לוקחים אחריות, מליאות
+   ===================================================================== */
+function editButtons(t, extra = '') {
+  if (S.editing[t]) return `<button class="btn btn-secondary btn-sm" data-act="tbl-add" data-t="${t}">${icon('plus')}הוספת שורה</button>
+    <button class="btn btn-ghost btn-sm" data-act="tbl-cancel" data-t="${t}">ביטול השינויים</button>
+    <button class="btn btn-primary btn-sm" data-act="tbl-save" data-t="${t}">שמירת הטבלה</button>`;
+  return `${extra}${S.isAdmin ? `<button class="btn btn-primary btn-sm" data-act="tbl-edit" data-t="${t}">${icon('edit')}עריכת הטבלה</button>` : ''}`;
+}
+function renderRoster() {
+  const editing = !!S.editing.roster;
+  $('#page-roster').innerHTML = `<div class="card">
+    <div class="toolbar">
+      ${editing ? '<span class="found">מצב עריכה: אפשר לשנות כל תא, להוסיף שורות ולמחוק אותן.</span>' : `<label class="search">${icon('search')}<input id="roster-q" placeholder="חיפוש לפי שם מורה" aria-label="חיפוש לפי שם מורה" value="${esc(S.rosterQuery)}"></label><span class="found" id="roster-found"></span>`}
+      <span class="grow"></span>
+      ${editButtons('roster', `<button class="btn btn-secondary btn-sm" data-act="print">${icon('printer')}הדפסה</button>`)}
+    </div>
+    <div class="tbl-wrap" id="roster-table"></div></div>`;
+  renderRosterTable();
+}
+function renderRosterTable() {
+  const wrap = $('#roster-table');
+  if (!wrap) return;
+  const editing = !!S.editing.roster, rows = editing ? S.drafts.roster : tableRows('roster');
+  const days = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri'], todayKey = DAY_KEYS[new Date().getDay()];
+  const head = `<thead><tr><th>שעה</th><th>מקום</th>${days.map((k, i) => `<th class="${k === todayKey ? 'today' : ''}">יום ${DAY_NAMES[i]}${k === todayKey ? ' (היום)' : ''}</th>`).join('')}${editing ? '<th></th>' : ''}</tr></thead>`;
+  let body = '';
+  if (editing) {
+    body = rows.map((r, i) => `<tr><td><input data-tbl="roster" data-r="${i}" data-k="time" value="${esc(r.time)}" dir="ltr" aria-label="שעה"></td><td><input data-tbl="roster" data-r="${i}" data-k="loc" value="${esc(r.loc)}" aria-label="מקום"></td>${days.map((k, di) => `<td><input data-tbl="roster" data-r="${i}" data-k="${k}" value="${esc(r[k] || '')}" aria-label="יום ${DAY_NAMES[di]}"></td>`).join('')}<td><button class="icon-btn sm" data-act="tbl-del" data-t="roster" data-i="${i}" aria-label="מחיקת השורה">${icon('trash')}</button></td></tr>`).join('');
+  } else {
+    const q = norm(S.rosterQuery); let hits = 0;
+    rows.forEach((r, i) => {
+      const start = i === 0 || rows[i - 1].time !== r.time;
+      let span = 1; if (start) while (rows[i + span] && rows[i + span].time === r.time) span++;
+      body += `<tr class="${start ? 'grp-start' : ''}">${start ? `<td class="time" rowspan="${span}">${esc(fmtRange(r.time))}</td>` : ''}<td class="loc">${esc(r.loc)}</td>${days.map(k => {
+        const v = r[k] || '', hit = q && norm(v).includes(q); if (hit) hits++;
+        return `<td class="${[k === todayKey ? 'today' : '', isMeName(v) ? 'mine' : '', hit ? 'hit' : ''].filter(Boolean).join(' ')}">${esc(v)}</td>`;
+      }).join('')}</tr>`;
+    });
+    const f = $('#roster-found'); if (f) f.textContent = q ? (hits ? `נמצאו ${hits} תורנויות` : 'לא נמצאו תורנויות לשם הזה') : '';
+  }
+  wrap.innerHTML = `<table class="tbl roster">${head}<tbody>${body}</tbody></table>`;
+}
+function renderSimple(t) {
+  const el = $('#page-' + t), cfg = TBL[t], editing = !!S.editing[t];
+  const rows = editing ? S.drafts[t] : tableRows(t), today = todayD();
+  let nextIdx = -1;
+  if (!editing) { let best = null; rows.forEach((r, i) => { const d = parseDM(r.date); if (d && d >= today && (!best || d < best)) { best = d; nextIdx = i; } }); }
+  const body = rows.map((r, i) => {
+    if (editing) return `<tr>${cfg.cols.map(([k, l]) => `<td><input data-tbl="${t}" data-r="${i}" data-k="${k}" value="${esc(r[k] || '')}" aria-label="${l}"${k === 'date' ? ' placeholder="יום/חודש"' : ''}></td>`).join('')}<td><button class="icon-btn sm" data-act="tbl-del" data-t="${t}" data-i="${i}" aria-label="מחיקת השורה">${icon('trash')}</button></td></tr>`;
+    const d = parseDM(r.date), past = d && d < today, last = cfg.cols.length - 1;
+    return `<tr class="${past ? 'past' : ''}${i === nextIdx ? ' next' : ''}">${cfg.cols.map(([k], ci) => ci === 0
+      ? `<td class="date">${esc(r[k] || '')}${d ? `<span class="dow">יום ${DAY_NAMES[d.getDay()]}</span>` : ''}</td>`
+      : `<td>${esc(r[k] || '')}${ci === last && i === nextIdx ? ' <span class="tag green">הקרוב</span>' : ''}</td>`).join('')}</tr>`;
+  }).join('');
+  el.innerHTML = `<div class="card">
+    <div class="toolbar">${editing ? '<span class="found">מצב עריכה: תאריכים בפורמט יום/חודש, למשל 15/12.</span>' : ''}<span class="grow"></span>${editButtons(t, `<button class="btn btn-secondary btn-sm" data-act="print">${icon('printer')}הדפסה</button>`)}</div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr>${cfg.cols.map(([, l, w]) => `<th${w ? ` style="width:${w}"` : ''}>${l}</th>`).join('')}${editing ? '<th style="width:52px"></th>' : ''}</tr></thead><tbody>${body}</tbody></table></div></div>`;
+}
+function rerenderTable(t) { if (t === 'roster') renderRoster(); else renderSimple(t); }
+async function saveTable(t, btn) {
+  const cfg = TBL[t];
+  const data = S.drafts[t].map(r => { const o = {}; for (const k of Object.keys(cfg.blank())) o[k] = String(r[k] || '').trim(); return o; })
+    .filter(r => Object.values(r).some(v => v));
+  setBusy(btn, true, 'שומר…');
+  try {
+    await api.saveDoc(cfg.doc, { data });
+    S.editing[t] = false;
+    rerenderTable(t);
+    toast(cfg.saved);
+  } catch (e) { setBusy(btn, false); toast(errText(e), 'err'); }
+}
 
-        const roomsList = ['מטבח', 'דינאמיקלאס', 'דינאמיקליק', 'כיתה אימרסיבית'];
+/* =====================================================================
+   ניהול צוות
+   ===================================================================== */
+function renderUsers() {
+  $('#page-users').innerHTML = `<div class="users-grid">
+    <div class="card"><div class="card-head"><h2>${icon('plus')}הוספת איש או אשת צוות</h2></div>
+      <form class="card-body" id="user-form" novalidate>
+        <label class="field"><span>שם מלא</span><input name="name" maxlength="60" placeholder="למשל יעל כהן" required></label>
+        <div class="form-row">
+          <label class="field"><span>שם משתמש</span><input name="username" dir="ltr" maxlength="30" placeholder="yael.c" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
+          <label class="field"><span>סיסמה ראשונית</span><span class="pw"><input name="password" dir="ltr" value="${genPass()}" required><button type="button" class="icon-btn" data-act="gen-pass" aria-label="יצירת סיסמה אחרת" title="יצירת סיסמה אחרת">${icon('refresh')}</button></span></label>
+        </div>
+        <label class="field"><span>הרשאה</span><select name="role"><option value="teacher">צפייה ושיבוץ מרחבים</option><option value="admin">עריכה מלאה (כמו ההנהלה)</option></select></label>
+        <p class="hint">שם משתמש באנגלית: אותיות, ספרות, נקודה או מקף. אחרי היצירה יוצגו פרטי הכניסה להעתקה.</p>
+        <p class="form-error" id="user-error" hidden></p>
+        <button class="btn btn-primary" type="submit">יצירת המשתמש</button>
+      </form></div>
+    <div class="card"><div class="card-head"><h2>${icon('users')}הוספה של כמה אנשי צוות יחד</h2></div>
+      <form class="card-body" id="bulk-form" novalidate>
+        <label class="field"><span>שורה לכל אחד: שם מלא, שם משתמש, סיסמה</span><textarea name="lines" rows="7" dir="auto" placeholder="יעל כהן, yael.c, 482913&#10;מעין לוי, maayan"></textarea></label>
+        <p class="hint">אפשר לוותר על הסיסמה, והמערכת תיצור סיסמה בת 6 ספרות.</p>
+        <button class="btn btn-secondary" type="submit">יצירת כל המשתמשים</button>
+        <div class="bulk-log" id="bulk-log"></div>
+      </form></div>
+  </div>
+  <div class="card" style="margin-top:20px"><div class="card-head"><h2>${icon('key')}אנשי הצוות בפורטל</h2><span class="count" id="users-count"></span></div><div class="card-body" style="padding:12px 0 6px"><div class="tbl-wrap" id="users-table"></div></div></div>`;
+  renderUsersTable();
+}
+function renderUsersTable() {
+  const el = $('#users-table');
+  if (!el) return;
+  const rank = u => (u.super ? 2 : u.role === 'admin' ? 1 : 0);
+  const list = [...S.users].sort((a, b) => rank(b) - rank(a) || String(a.displayName).localeCompare(String(b.displayName), 'he'));
+  $('#users-count').textContent = list.length;
+  el.innerHTML = list.length ? `<table class="tbl"><thead><tr><th>שם</th><th>שם משתמש</th><th>הרשאה</th><th></th></tr></thead><tbody>${list.map(u => `<tr>
+      <td><span class="u-name"><span class="avatar sm">${esc(initials(u.displayName))}</span><span>${esc(u.displayName)}${u.title ? `<span class="muted">, ${esc(u.title)}</span>` : ''}</span></span></td>
+      <td><span dir="ltr">${esc(u.username)}</span></td>
+      <td>${u.super ? '<span class="tag">מנהלת מערכת</span>' : u.role === 'admin' ? '<span class="tag green">עריכה מלאה</span>' : '<span class="tag gray">צפייה ושיבוץ</span>'}</td>
+      <td class="actions">${u.uid === S.me.uid ? '<span class="muted">החשבון שלך</span>' : `<button class="btn btn-ghost btn-sm" data-act="user-reset" data-uid="${esc(u.uid)}">איפוס סיסמה</button>${u.super ? '' : `<button class="btn btn-ghost btn-sm" data-act="user-role" data-uid="${esc(u.uid)}">${u.role === 'admin' ? 'ביטול הרשאת עריכה' : 'מתן הרשאת עריכה'}</button><button class="btn btn-ghost btn-sm danger" data-act="user-remove" data-uid="${esc(u.uid)}">הסרה</button>`}`}</td>
+    </tr>`).join('')}</tbody></table>` : '<p class="empty" style="padding:0 20px">עדיין אין משתמשים.</p>';
+}
+const USER_RE = /^[a-z0-9][a-z0-9._-]{1,29}$/;
+function showCreds(list, title = 'פרטי הכניסה') {
+  S.credsText = list.map(c => `${c.name}\nכתובת הפורטל: ${PORTAL_URL}\nשם משתמש: ${c.username}\nסיסמה: ${c.password}`).join('\n\n');
+  openModal(`${mHead(title)}<div class="m-body"><p class="muted">שלחו לכל אחד את הפרטים שלו. הסיסמה לא תוצג שוב, ואפשר להחליף אותה אחרי הכניסה מתפריט המשתמש.</p><pre class="creds">${esc(S.credsText)}</pre></div>
+    <div class="m-foot"><button class="btn btn-primary" data-act="copy-creds">${icon('copy')}העתקת הפרטים</button><button class="btn btn-secondary" data-act="modal-close">סגירה</button></div>`);
+}
+async function submitUser(form) {
+  const f = Object.fromEntries(new FormData(form)), err = $('#user-error'), btn = form.querySelector('[type=submit]');
+  const showErr = m => { err.textContent = m; err.hidden = false; };
+  err.hidden = true;
+  const name = f.name.trim(), username = normUser(f.username), password = f.password.trim();
+  if (!name) return showErr('כתבו שם מלא.');
+  if (!USER_RE.test(username)) return showErr('שם המשתמש צריך להיות באנגלית (אותיות קטנות, ספרות, נקודה או מקף), למשל yael.c');
+  if (password.length < 6) return showErr('הסיסמה צריכה להכיל לפחות 6 תווים.');
+  setBusy(btn, true, 'יוצר משתמש…');
+  try {
+    await api.addUser({ displayName: name, username, password, role: f.role === 'admin' ? 'admin' : 'teacher' });
+    setBusy(btn, false);
+    form.reset(); form.password.value = genPass();
+    showCreds([{ name, username, password }]);
+  } catch (e) { setBusy(btn, false); showErr(errText(e)); }
+}
+async function submitBulk(form) {
+  const lines = form.lines.value.split('\n').map(l => l.trim()).filter(Boolean);
+  const log = $('#bulk-log'), btn = form.querySelector('[type=submit]');
+  if (!lines.length) { log.innerHTML = '<span class="bad">אין שורות ליצירה.</span>'; return; }
+  setBusy(btn, true, 'יוצר משתמשים…');
+  log.innerHTML = '';
+  const created = [], failed = [];
+  for (const line of lines) {
+    const [name = '', user = '', pass = ''] = line.split(/\s*[,\t;]\s*/);
+    const username = normUser(user), password = pass.trim() || genPass();
+    let problem = '';
+    if (!name.trim()) problem = 'חסר שם';
+    else if (!USER_RE.test(username)) problem = 'שם משתמש לא תקין';
+    else if (password.length < 6) problem = 'סיסמה קצרה מ-6 תווים';
+    if (!problem) {
+      try { await api.addUser({ displayName: name.trim(), username, password, role: 'teacher' }); created.push({ name: name.trim(), username, password }); }
+      catch (e) { problem = errText(e); }
+    }
+    if (problem) failed.push(line);
+    log.insertAdjacentHTML('beforeend', problem ? `<span class="bad">${esc(name || line)}: ${esc(problem)}</span>` : `<span class="ok">${esc(name)}: נוצר</span>`);
+  }
+  setBusy(btn, false);
+  form.lines.value = failed.join('\n');
+  if (created.length) showCreds(created, `נוצרו ${created.length} משתמשים`);
+}
+async function resetUser(id) {
+  const u = S.users.find(x => x.uid === id);
+  if (!u) return;
+  openModal(`${mHead(`איפוס הסיסמה של ${esc(u.displayName)}`)}<form id="reset-form" data-uid="${esc(id)}" novalidate><div class="m-body">
+      <p class="muted">הסיסמה הקודמת תפסיק לעבוד. אחרי האיפוס יוצגו פרטי הכניסה החדשים להעתקה.</p>
+      <label class="field"><span>סיסמה חדשה</span><input name="password" dir="ltr" value="${genPass()}" required></label>
+      <p class="form-error" id="reset-error" hidden></p></div>
+    <div class="m-foot"><button class="btn btn-primary" type="submit">איפוס הסיסמה</button><button class="btn btn-secondary" type="button" data-act="modal-close">סגירה</button></div></form>`);
+}
+async function submitReset(form) {
+  const u = S.users.find(x => x.uid === form.dataset.uid), pw = form.password.value.trim(), err = $('#reset-error'), btn = form.querySelector('[type=submit]');
+  if (pw.length < 6) { err.textContent = 'הסיסמה צריכה להכיל לפחות 6 תווים.'; err.hidden = false; return; }
+  setBusy(btn, true, 'מאפס…');
+  try { await api.resetUserPassword(u, pw); showCreds([{ name: u.displayName, username: u.username, password: pw }], 'הסיסמה אופסה'); }
+  catch (e) { setBusy(btn, false); err.textContent = errText(e); err.hidden = false; }
+}
+async function toggleRole(id) {
+  const u = S.users.find(x => x.uid === id);
+  if (!u) return;
+  const toAdmin = u.role !== 'admin';
+  const ok = await confirmDialog(toAdmin
+    ? { title: 'מתן הרשאת עריכה', text: `${u.displayName} תוכל לערוך הודעות, את לוח החודש, את כל הטבלאות ואת רשימת המשתמשים.`, ok: 'מתן הרשאת עריכה' }
+    : { title: 'ביטול הרשאת עריכה', text: `${u.displayName} תמשיך לצפות בפורטל ולשבץ מרחבים, אבל לא תוכל לערוך.`, ok: 'ביטול ההרשאה' });
+  if (!ok) return;
+  try { await api.updateUser(id, { role: toAdmin ? 'admin' : 'teacher' }); toast(toAdmin ? 'הרשאת העריכה ניתנה' : 'הרשאת העריכה בוטלה'); }
+  catch (e) { toast(errText(e), 'err'); }
+}
+async function removeUser(id) {
+  const u = S.users.find(x => x.uid === id);
+  if (!u) return;
+  const ok = await confirmDialog({ title: `הסרת ${u.displayName} מהפורטל`, text: 'הכניסה לפורטל תיחסם מיד. השיבוצים שכבר נעשו יישארו בלוח.', ok: 'הסרה מהפורטל', danger: true });
+  if (!ok) return;
+  try { await api.removeUser(u); toast(`${u.displayName} הוסרה מהפורטל`); } catch (e) { toast(errText(e), 'err'); }
+}
+function openChangePass() {
+  openModal(`${mHead('החלפת סיסמה')}<form id="pw-form" novalidate><div class="m-body">
+      <label class="field"><span>הסיסמה הנוכחית</span><input type="password" name="cur" dir="ltr" autocomplete="current-password" required></label>
+      <label class="field"><span>סיסמה חדשה (לפחות 6 תווים)</span><input type="password" name="next" dir="ltr" autocomplete="new-password" required></label>
+      <label class="field"><span>הסיסמה החדשה שוב</span><input type="password" name="again" dir="ltr" autocomplete="new-password" required></label>
+      <p class="form-error" id="pw-error" hidden></p></div>
+    <div class="m-foot"><button class="btn btn-primary" type="submit">שמירת הסיסמה</button><button class="btn btn-secondary" type="button" data-act="modal-close">סגירה</button></div></form>`);
+}
+async function submitPw(form) {
+  const f = Object.fromEntries(new FormData(form)), err = $('#pw-error'), btn = form.querySelector('[type=submit]');
+  const showErr = m => { err.textContent = m; err.hidden = false; };
+  if (f.next.length < 6) return showErr('הסיסמה החדשה צריכה להכיל לפחות 6 תווים.');
+  if (f.next !== f.again) return showErr('שתי הסיסמאות החדשות לא זהות.');
+  setBusy(btn, true, 'שומר…');
+  try { await api.changePassword(f.cur, f.next); closeModal(true); toast('הסיסמה הוחלפה'); }
+  catch (e) { setBusy(btn, false); showErr(['auth/wrong-password', 'auth/invalid-credential', 'auth/invalid-login-credentials'].includes(e.code) ? 'הסיסמה הנוכחית שגויה.' : errText(e)); }
+}
 
-        let isEditingAnnouncements = false;
-        let isEditingRoster = false;
-        let isEditingTasks = false;
-        let isEditingPlenary = false;
-        
-        let currentRoster = [...defaultRoster];
-        let currentTasks = [...defaultTasks];
-        let currentPlenary = [...defaultPlenaryData];
-        
-        let roomSnapshotUnsubscribe = null;
+/* ---------- העלאת הלוח החודשי ---------- */
+function uploadCalendar(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = async () => {
+      const MAX = 1400; let w = img.width, h = img.height;
+      if (w > h && w > MAX) { h *= MAX / w; w = MAX; } else if (h > MAX) { w *= MAX / h; h = MAX; }
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+      let q = 0.82, url = c.toDataURL('image/jpeg', q);
+      while (url.length > 950000 && q > 0.4) { q -= 0.1; url = c.toDataURL('image/jpeg', q); }
+      try { await api.saveDoc('calendar', { url, updatedAt: Date.now(), by: S.me.displayName }); toast('הלוח החודשי עודכן'); }
+      catch (e) { toast(errText(e), 'err'); }
+    };
+    img.onerror = () => toast('לא הצלחנו לקרוא את הקובץ. העלו תמונה בפורמט JPG או PNG.', 'err');
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
 
-        // עזרים לתאריך
-        function getTodayString() {
-            const today = new Date();
-            const year = today.getFullYear();
-            const month = String(today.getMonth() + 1).padStart(2, '0');
-            const day = String(today.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
-        }
-        
-        function getFriendlyDate(dateStr) {
-            const daysHeb = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
-            const d = new Date(dateStr);
-            return `יום ${daysHeb[d.getDay()]}, ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
-        }
+/* =====================================================================
+   אירועים
+   ===================================================================== */
+const ACTIONS = {
+  'open-nav': () => document.body.classList.add('nav-open'),
+  'close-nav': () => document.body.classList.remove('nav-open'),
+  logout: () => api.logout(),
+  'change-pass': openChangePass,
+  'modal-close': () => closeModal(false),
+  'modal-ok': () => closeModal(true),
+  'new-booking': a => openBooking({ room: a.dataset.room, date: a.dataset.date }),
+  slot: a => openBooking({ room: S.roomId, date: a.dataset.date, hour: Number(a.dataset.hour) }),
+  cancel: a => cancelBooking(a.dataset.id),
+  week: a => { const d = Number(a.dataset.d); S.week = d === 0 ? defaultWeek() : addDays(S.week, 7 * d); ensureWeekWatch(); renderSched(); scrollToToday(); },
+  'cal-nav': a => {
+    const d = Number(a.dataset.d), m = S.cal.month;
+    if (d === 0) { S.cal.month = new Date(todayD().getFullYear(), todayD().getMonth(), 1); S.cal.sel = ymd(todayD()); }
+    else S.cal.month = new Date(m.getFullYear(), m.getMonth() + d, 1);
+    renderCalendar();
+  },
+  'cal-day': a => { S.cal.sel = a.dataset.d; const d = parseYmd(a.dataset.d); if (d.getMonth() !== S.cal.month.getMonth()) S.cal.month = new Date(d.getFullYear(), d.getMonth(), 1); renderCalendar(); },
+  'cal-mode': a => { S.cal.mode = a.dataset.mode; renderCalendar(); },
+  'cal-upload': () => $('#cal-file').click(),
+  'cal-zoom': () => openModal(`${mHead('הלוח החודשי')}<div class="m-body" style="padding-bottom:20px"><img class="m-img" src="${esc(S.data.calendar.url)}" alt="הלוח החודשי"></div>`, { wide: true }),
+  'ev-del': async a => {
+    const items = eventsList().filter(e => e.id !== a.dataset.id);
+    try { await api.saveDoc('calendarEvents', { items }); toast('האירוע נמחק מהלוח'); } catch (e) { toast(errText(e), 'err'); }
+  },
+  'ann-toggle': () => { S.annForm = !S.annForm; renderAnnouncements(); if (S.annForm) $('#ann-form textarea')?.focus(); },
+  'ann-del': async a => {
+    const it = annItems().find(x => x.id === a.dataset.id);
+    const ok = await confirmDialog({ title: 'מחיקת ההודעה', text: it ? it.text.slice(0, 140) : '', ok: 'מחיקת ההודעה', danger: true });
+    if (!ok) return;
+    const items = annItems().filter(x => x.id !== a.dataset.id);
+    try { await api.saveDoc('announcements', { items, text: items.map(x => x.text).join('\n') }); toast('ההודעה נמחקה'); } catch (e) { toast(errText(e), 'err'); }
+  },
+  'tbl-edit': a => { const t = a.dataset.t; S.drafts[t] = clone(tableRows(t)); S.editing[t] = true; rerenderTable(t); },
+  'tbl-cancel': a => { S.editing[a.dataset.t] = false; rerenderTable(a.dataset.t); },
+  'tbl-add': a => {
+    const t = a.dataset.t, row = TBL[t].blank();
+    if (t === 'roster') { const last = S.drafts.roster[S.drafts.roster.length - 1]; if (last) row.time = last.time; }
+    S.drafts[t].push(row); rerenderTable(t);
+    const inputs = $$(`[data-tbl="${t}"][data-r="${S.drafts[t].length - 1}"]`); inputs[t === 'roster' ? 1 : 0]?.focus();
+  },
+  'tbl-del': a => { S.drafts[a.dataset.t].splice(Number(a.dataset.i), 1); rerenderTable(a.dataset.t); },
+  'tbl-save': a => saveTable(a.dataset.t, a),
+  print: () => window.print(),
+  'demo-login': async a => { if (!api) return; $('#lg-user').value = a.dataset.u; $('#lg-pass').value = '1234'; setBusy(a, true, 'נכנסים…'); try { await api.login(a.dataset.u, '1234'); } catch (e) { showLoginError(errText(e)); } setBusy(a, false); },
+  'gen-pass': a => { const inp = a.closest('.pw').querySelector('input'); inp.value = genPass(); },
+  'user-reset': a => resetUser(a.dataset.uid),
+  'user-role': a => toggleRole(a.dataset.uid),
+  'user-remove': a => removeUser(a.dataset.uid),
+  'copy-creds': async () => {
+    try { await navigator.clipboard.writeText(S.credsText); toast('הפרטים הועתקו'); }
+    catch (e) { const pre = $('pre.creds'); const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('סמנו והעתיקו עם Ctrl+C'); }
+  },
+};
+const SUBMITS = {
+  'login-form': async form => {
+    const btn = $('#lg-btn'), err = $('#lg-error');
+    err.hidden = true;
+    const u = $('#lg-user').value.trim(), p = $('#lg-pass').value;
+    if (!u || !p) { showLoginError('כתבו שם משתמש וסיסמה.'); return; }
+    setBusy(btn, true, 'נכנסים…');
+    try { await api.login(u, p); } catch (e) { showLoginError(errText(e)); }
+    setBusy(btn, false);
+  },
+  'bk-form': submitBooking,
+  'pw-form': submitPw,
+  'user-form': submitUser,
+  'bulk-form': submitBulk,
+  'reset-form': submitReset,
+  'ann-form': async form => {
+    const text = form.text.value.trim();
+    if (!text) return;
+    const btn = form.querySelector('[type=submit]');
+    const items = [{ id: uid(), text, urgent: form.urgent.checked, date: Date.now(), by: S.me.displayName }, ...annItems()];
+    setBusy(btn, true, 'מפרסם…');
+    try { await api.saveDoc('announcements', { items, text: items.map(x => x.text).join('\n') }); form.text.value = ''; S.annForm = false; renderAnnouncements(); toast('ההודעה פורסמה'); }
+    catch (e) { setBusy(btn, false); toast(errText(e), 'err'); }
+  },
+  'ev-form': async form => {
+    const title = form.title.value.trim();
+    if (!title) return;
+    const items = [...eventsList(), { id: uid(), date: S.cal.sel, title, type: form.type.value }];
+    try { await api.saveDoc('calendarEvents', { items }); toast('האירוע נוסף ללוח'); } catch (e) { toast(errText(e), 'err'); }
+  },
+};
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]');
+  if (a && ACTIONS[a.dataset.act]) { e.preventDefault(); ACTIONS[a.dataset.act](a, e); return; }
+  if (e.target.id === 'modal') closeModal(false);
+});
+document.addEventListener('submit', e => {
+  const f = e.target;
+  if (SUBMITS[f.id]) { e.preventDefault(); SUBMITS[f.id](f); }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.tbl) { const row = S.drafts[t.dataset.tbl]?.[Number(t.dataset.r)]; if (row) row[t.dataset.k] = t.value; }
+  else if (t.id === 'roster-q') { S.rosterQuery = t.value; renderRosterTable(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (!$('#modal').hidden) closeModal(false); else document.body.classList.remove('nav-open'); }
+});
+$('#cal-file').addEventListener('change', e => { uploadCalendar(e.target.files[0]); e.target.value = ''; });
+window.addEventListener('hashchange', route);
+window.addEventListener('beforeunload', e => { if (Object.values(S.editing).some(Boolean)) { e.preventDefault(); e.returnValue = ''; } });
 
-        function login() {
-            const u = document.getElementById('user').value.toLowerCase().trim();
-            const p = document.getElementById('pass').value;
-            
-            let isLoginValid = false;
-            let isAdmin = false;
-
-            if (u !== '') {
-                if (admins.includes(u)) {
-                    if (p === 'admin123') { isLoginValid = true; isAdmin = true; }
-                } else {
-                    if (p === '123') { isLoginValid = true; }
-                }
-            }
-
-            if (isLoginValid) {
-                currentUser = u;
-                document.getElementById('welcomeText').innerText = 'ברוכה הבאה, ' + (namesMap[u] || u) + '!';
-                document.getElementById('view-login').classList.add('hidden');
-                document.getElementById('main-app').classList.remove('hidden');
-                
-                if (isAdmin) {
-                    document.getElementById('btnEditAnnouncements').classList.remove('hidden');
-                    document.getElementById('btnEditCalendar').classList.remove('hidden');
-                    document.getElementById('btnEditFullRoster').classList.remove('hidden');
-                    document.getElementById('btnEditTasks').classList.remove('hidden');
-                    document.getElementById('btnEditPlenary').classList.remove('hidden');
-                } else {
-                    document.getElementById('btnEditAnnouncements').classList.add('hidden');
-                    document.getElementById('btnEditCalendar').classList.add('hidden');
-                    document.getElementById('btnEditFullRoster').classList.add('hidden');
-                    document.getElementById('btnEditTasks').classList.add('hidden');
-                    document.getElementById('btnEditPlenary').classList.add('hidden');
-                }
-                
-                initDatabaseSync(); 
-            } else {
-                document.getElementById('errorMsg').style.display = 'block';
-            }
-        }
-
-        function logout() {
-            currentUser = '';
-            document.getElementById('user').value = '';
-            document.getElementById('pass').value = '';
-            document.getElementById('errorMsg').style.display = 'none';
-            document.getElementById('view-login').classList.remove('hidden');
-            document.getElementById('main-app').classList.add('hidden');
-            document.querySelectorAll('.btn-edit').forEach(btn => btn.classList.add('hidden'));
-            if(roomSnapshotUnsubscribe) { roomSnapshotUnsubscribe(); roomSnapshotUnsubscribe = null; }
-        }
-
-        function switchTab(tabId, element) {
-            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
-            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
-            document.getElementById(tabId).classList.remove('hidden');
-            element.classList.add('active');
-        }
-
-        function initDatabaseSync() {
-            window.onSnapshot(window.doc(window.db, "portal", "announcements"), (doc) => {
-                const text = doc.exists() && doc.data().text ? doc.data().text : "";
-                const displayObj = document.getElementById('announcementsDisplay');
-                if (text.trim() === '') {
-                    displayObj.innerHTML = '<div style="text-align:center; color:#7f8c8d; padding:20px;">אין הודעות חדשות כרגע.</div>';
-                } else {
-                    const lines = text.split('\n').filter(line => line.trim() !== '');
-                    displayObj.innerHTML = lines.map(line => `<div class="announcement-item">${line}</div>`).join('');
-                }
-                document.getElementById('announcementsInput').value = text;
-            }, (error) => console.error("Firebase Error:", error));
-
-            window.onSnapshot(window.doc(window.db, "portal", "calendar"), (doc) => {
-                if (doc.exists() && doc.data().url) {
-                    document.getElementById('calendarImage').src = doc.data().url;
-                    document.getElementById('calendarImage').classList.remove('hidden');
-                    document.getElementById('noCalendarPlaceholder').classList.add('hidden');
-                } else {
-                    document.getElementById('calendarImage').classList.add('hidden');
-                    document.getElementById('noCalendarPlaceholder').classList.remove('hidden');
-                }
-            });
-
-            window.onSnapshot(window.doc(window.db, "portal", "rosterMatrix"), (doc) => {
-                if (doc.exists() && doc.data().data) { currentRoster = doc.data().data; } else { currentRoster = defaultRoster; }
-                if (!isEditingRoster) renderFullRoster(currentRoster);
-                renderDailyRoster(currentRoster); 
-            });
-
-            window.onSnapshot(window.doc(window.db, "portal", "tasks"), (doc) => {
-                if (doc.exists() && doc.data().data) currentTasks = doc.data().data; else currentTasks = defaultTasks;
-                if (!isEditingTasks) renderTasks(currentTasks);
-            });
-            
-            window.onSnapshot(window.doc(window.db, "portal", "plenary"), (doc) => {
-                if (doc.exists() && doc.data().data) currentPlenary = doc.data().data; else currentPlenary = defaultPlenaryData;
-                if (!isEditingPlenary) renderPlenary(currentPlenary);
-            });
-
-            // הפעלת לוח החדרים לתאריך הנוכחי
-            const dateInput = document.getElementById('roomDateInput');
-            dateInput.value = getTodayString();
-            loadRoomsForDate(dateInput.value);
-        }
-
-        async function toggleEditAnnouncements() {
-            const btn = document.getElementById('btnEditAnnouncements');
-            const display = document.getElementById('announcementsDisplay');
-            const input = document.getElementById('announcementsInput');
-            if (isEditingAnnouncements) {
-                btn.innerText = 'ערוך הודעות';
-                btn.classList.replace('btn-save', 'btn-edit');
-                input.classList.add('hidden');
-                display.classList.remove('hidden');
-                isEditingAnnouncements = false;
-                await window.setDoc(window.doc(window.db, "portal", "announcements"), { text: input.value });
-            } else {
-                btn.innerText = 'שמור הודעות';
-                btn.classList.replace('btn-edit', 'btn-save');
-                display.classList.add('hidden');
-                input.classList.remove('hidden');
-                isEditingAnnouncements = true;
-            }
-        }
-
-        function triggerCalendarUpload() { document.getElementById('calendarUploadInput').click(); }
-        function handleCalendarUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            document.getElementById('btnEditCalendar').innerText = 'שומר בענן...';
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    const MAX_SIZE = 1400; 
-                    let width = img.width; let height = img.height;
-                    if (width > height && width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; } 
-                    else if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; }
-                    canvas.width = width; canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-                    const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-                    window.setDoc(window.doc(window.db, "portal", "calendar"), { url: dataUrl })
-                        .then(() => { document.getElementById('btnEditCalendar').innerText = 'העלאת לוח חדש'; })
-                        .catch((error) => { document.getElementById('btnEditCalendar').innerText = 'העלאת לוח חדש'; alert('שגיאת הרשאות Firebase.'); });
-                }
-                img.src = e.target.result;
-            }
-            reader.readAsDataURL(file);
-        }
-
-        function renderDailyRoster(rosterData) {
-            const daysEng = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-            const daysHeb = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
-            const todayIndex = new Date().getDay();
-            const todayKey = daysEng[todayIndex];
-            
-            document.getElementById('todayNameDisplay').innerText = 'יום ' + daysHeb[todayIndex];
-            const list = document.getElementById('dailyRosterList');
-            list.innerHTML = '';
-
-            if (todayIndex === 6) { list.innerHTML = '<li class="no-roster">שבת שלום! אין תורנויות היום.</li>'; return; }
-
-            const grouped = {};
-            let hasDuties = false;
-            
-            rosterData.forEach(row => {
-                const dutyName = row[todayKey];
-                if (dutyName && dutyName.trim() !== '') {
-                    hasDuties = true;
-                    if (!grouped[row.time]) grouped[row.time] = [];
-                    grouped[row.time].push({ loc: row.loc, name: dutyName });
-                }
-            });
-
-            if (!hasDuties) { list.innerHTML = '<li class="no-roster">לא הוזנו תורנויות ליום זה.</li>'; return; }
-
-            for (const [time, duties] of Object.entries(grouped)) {
-                list.innerHTML += `<div class="daily-time-header">הפסקה: ${time}</div>`;
-                duties.forEach(d => { list.innerHTML += `<li><span class="roster-time">${d.loc}</span><span class="roster-details">תורנית: ${d.name}</span></li>`; });
-            }
-        }
-
-        function renderFullRoster(data) {
-            const tbody = document.getElementById('fullRosterBody');
-            tbody.innerHTML = '';
-            const keys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri'];
-            let lastTime = '';
-            
-            data.forEach((row, rIndex) => {
-                if (lastTime !== '' && row.time !== lastTime) { tbody.innerHTML += `<tr class="separator-row"><td colspan="8"></td></tr>`; }
-                let timeDisplay = (row.time !== lastTime) ? row.time : '';
-                lastTime = row.time;
-
-                let html = `<tr><td style="font-weight:bold; color:#27ae60; white-space:nowrap;">${timeDisplay}</td><td style="font-weight:bold;">${row.loc}</td>`;
-                keys.forEach(k => { html += `<td class="editable-cell" ${isEditingRoster ? `contenteditable="true" id="rost-${rIndex}-${k}"` : ''}>${row[k] || ''}</td>`; });
-                html += `</tr>`;
-                tbody.innerHTML += html;
-            });
-        }
-
-        async function toggleEditFullRoster() {
-            const btn = document.getElementById('btnEditFullRoster');
-            const table = document.getElementById('fullRosterTable');
-            if (isEditingRoster) {
-                btn.innerText = 'ערוך טבלה';
-                btn.classList.replace('btn-save', 'btn-edit');
-                table.classList.remove('is-editing');
-                isEditingRoster = false;
-                const keys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri'];
-                
-                const newData = currentRoster.map((row, rIndex) => {
-                    let newRow = { time: row.time, loc: row.loc };
-                    keys.forEach(k => { 
-                        const el = document.getElementById(`rost-${rIndex}-${k}`);
-                        if(el) newRow[k] = el.innerText.trim(); 
-                    });
-                    return newRow;
-                });
-                await window.setDoc(window.doc(window.db, "portal", "rosterMatrix"), { data: newData });
-            } else {
-                btn.innerText = 'שמור שינויים';
-                btn.classList.replace('btn-edit', 'btn-save');
-                table.classList.add('is-editing');
-                isEditingRoster = true;
-                renderFullRoster(currentRoster);
-            }
-        }
-
-        function renderTasks(data) {
-            const tbody = document.getElementById('tasksBody');
-            tbody.innerHTML = '';
-            data.forEach((row, i) => {
-                tbody.innerHTML += `<tr>
-                    <td class="editable-cell" style="font-weight:bold;" ${isEditingTasks ? `contenteditable="true" id="task-date-${i}"` : ''}>${row.date}</td>
-                    <td class="editable-cell" ${isEditingTasks ? `contenteditable="true" id="task-team-${i}"` : ''}>${row.team}</td>
-                    <td class="editable-cell" ${isEditingTasks ? `contenteditable="true" id="task-event-${i}"` : ''}>${row.event}</td>
-                </tr>`;
-            });
-            if(isEditingTasks) { tbody.innerHTML += `<tr><td colspan="3" style="text-align:center;"><button class="btn-small-green" onclick="addNewTaskRow()">+ הוסף שורה חדשה</button></td></tr>`; }
-        }
-        window.addNewTaskRow = function() { currentTasks.push({date:'', team:'', event:''}); renderTasks(currentTasks); }
-
-        async function toggleEditTasks() {
-            const btn = document.getElementById('btnEditTasks');
-            const table = document.getElementById('tasksTable');
-            if (isEditingTasks) {
-                btn.innerText = 'ערוך טבלה';
-                btn.classList.replace('btn-save', 'btn-edit');
-                table.classList.remove('is-editing');
-                isEditingTasks = false;
-                const newData = [];
-                for(let i=0; i<currentTasks.length; i++) {
-                    const dateEl = document.getElementById(`task-date-${i}`);
-                    if(dateEl) { newData.push({ date: dateEl.innerText.trim(), team: document.getElementById(`task-team-${i}`).innerText.trim(), event: document.getElementById(`task-event-${i}`).innerText.trim() }); }
-                }
-                await window.setDoc(window.doc(window.db, "portal", "tasks"), { data: newData });
-            } else {
-                btn.innerText = 'שמור שינויים';
-                btn.classList.replace('btn-edit', 'btn-save');
-                table.classList.add('is-editing');
-                isEditingTasks = true;
-                renderTasks(currentTasks);
-            }
-        }
-
-        function renderPlenary(data) {
-            const tbody = document.getElementById('plenaryBody');
-            tbody.innerHTML = '';
-            data.forEach((row, i) => {
-                tbody.innerHTML += `<tr>
-                    <td class="editable-cell" style="font-weight:bold;" ${isEditingPlenary ? `contenteditable="true" id="plenary-date-${i}"` : ''}>${row.date}</td>
-                    <td class="editable-cell" ${isEditingPlenary ? `contenteditable="true" id="plenary-topic-${i}"` : ''}>${row.topic}</td>
-                </tr>`;
-            });
-            if(isEditingPlenary) { tbody.innerHTML += `<tr><td colspan="2" style="text-align:center;"><button class="btn-small-green" onclick="addNewPlenaryRow()">+ הוסף מליאה חדשה</button></td></tr>`; }
-        }
-        window.addNewPlenaryRow = function() { currentPlenary.push({date:'', topic:''}); renderPlenary(currentPlenary); }
-
-        async function toggleEditPlenary() {
-            const btn = document.getElementById('btnEditPlenary');
-            const table = document.getElementById('plenaryTable');
-            if (isEditingPlenary) {
-                btn.innerText = 'ערוך טבלה';
-                btn.classList.replace('btn-save', 'btn-edit');
-                table.classList.remove('is-editing');
-                isEditingPlenary = false;
-                const newData = [];
-                for(let i=0; i<currentPlenary.length; i++) {
-                    const dateEl = document.getElementById(`plenary-date-${i}`);
-                    if(dateEl) { newData.push({ date: dateEl.innerText.trim(), topic: document.getElementById(`plenary-topic-${i}`).innerText.trim() }); }
-                }
-                await window.setDoc(window.doc(window.db, "portal", "plenary"), { data: newData });
-            } else {
-                btn.innerText = 'שמור שינויים';
-                btn.classList.replace('btn-edit', 'btn-save');
-                table.classList.add('is-editing');
-                isEditingPlenary = true;
-                renderPlenary(currentPlenary);
-            }
-        }
-
-        // --- מערכת שיבוץ חדרים מבוססת תאריך ---
-        window.changeRoomDate = function(days) {
-            const dateInput = document.getElementById('roomDateInput');
-            const d = new Date(dateInput.value);
-            d.setDate(d.getDate() + days);
-            
-            const year = d.getFullYear();
-            const month = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            
-            dateInput.value = `${year}-${month}-${day}`;
-            loadRoomsForDate(dateInput.value);
-        }
-
-        window.onRoomDateChanged = function() {
-            loadRoomsForDate(document.getElementById('roomDateInput').value);
-        }
-
-        function loadRoomsForDate(dateStr) {
-            if (roomSnapshotUnsubscribe) { roomSnapshotUnsubscribe(); }
-            
-            document.getElementById('currentRoomDateDisplay').innerText = `תצוגת שיבוצים עבור: ${getFriendlyDate(dateStr)}`;
-            
-            // חיבור ספציפי למסמך הנתונים של התאריך הנבחר
-            const dbDocName = "rooms_" + dateStr;
-            roomSnapshotUnsubscribe = window.onSnapshot(window.doc(window.db, "portal", dbDocName), (doc) => {
-                renderRooms(doc.exists() ? doc.data() : {});
-            });
-        }
-
-        function renderRooms(data) {
-            const container = document.getElementById('roomsContainer');
-            container.innerHTML = '';
-            const hours = [1, 2, 3, 4, 5, 6];
-            
-            roomsList.forEach(room => {
-                let html = `<div class="room-card-detailed"><div class="room-header">${room}</div>`;
-                hours.forEach(h => {
-                    const dbKey = `${room}_${h}`;
-                    const bookedBy = data[dbKey] || '';
-                    const isBooked = bookedBy !== '';
-                    html += `
-                        <div class="hour-row">
-                            <span class="hour-num">שעה ${h}</span>
-                            ${isBooked 
-                                ? `<span class="hour-booked-by">${bookedBy}</span>
-                                   <button class="btn-cancel-small" onclick="bookRoomByHour('${room}', ${h}, true)">ביטול</button>`
-                                : `<span class="hour-booked-by"></span>
-                                   <button class="btn-book-small" onclick="bookRoomByHour('${room}', ${h}, false)">שריון</button>`
-                            }
-                        </div>`;
-                });
-                html += `</div>`;
-                container.innerHTML += html;
-            });
-        }
-
-        window.bookRoomByHour = async function(room, hour, isCancel) {
-            const dateStr = document.getElementById('roomDateInput').value;
-            const dbDocName = "rooms_" + dateStr;
-            const dbKey = `${room}_${hour}`;
-            
-            if(isCancel) {
-                await window.setDoc(window.doc(window.db, "portal", dbDocName), { [dbKey]: '' }, { merge: true });
-            } else {
-                const name = prompt(`הקלידו שם כיתה/מורה לשיבוץ ל${room}\nבתאריך ${getFriendlyDate(dateStr)}\nבשעה ${hour}:`);
-                if(name && name.trim() !== '') {
-                    await window.setDoc(window.doc(window.db, "portal", dbDocName), { [dbKey]: name.trim() }, { merge: true });
-                }
-            }
-        }
-    </script>
+// הצעות לשדה הכיתה
+$('#classes-list').innerHTML = ['א', 'ב', 'ג', 'ד', 'ה', 'ו'].flatMap(g => [1, 2, 3, 4].map(n => `<option value="${g}'${n}">`)).join('');
+tick();
+setInterval(tick, 15000);
+boot();
+</script>
 </body>
 </html>
